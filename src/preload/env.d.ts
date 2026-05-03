@@ -1,4 +1,4 @@
-import { OpenDialogSyncOptions, SaveDialogSyncOptions } from './api/dialog'
+import { OpenDialogSyncOptions, SaveDialogSyncOptions } from '@common/params'
 import { AxiosInstance } from 'axios'
 import { DirEntry } from '~/api/fs'
 import { DatabaseExecuteResult } from '@common/global'

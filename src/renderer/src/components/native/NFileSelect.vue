@@ -1,59 +1,58 @@
 <template>
   <div class="flex gap-8px w-full">
-    <t-input v-model="data" class="w-full" :placeholder/>
+    <t-input v-model="data" class="w-full" :placeholder />
     <t-button variant="outline" theme="primary" @click="handleSelect">{{ btn }}</t-button>
   </div>
 </template>
 <script lang="ts" setup>
-import {open} from '@tauri-apps/plugin-dialog';
-
-interface DialogFilter {
-  /** Filter name. */
-  name: string;
-  /**
-   * Extensions to filter, without a `.` prefix.
-   * @example
-   * ```typescript
-   * extensions: ['svg', 'png']
-   * ```
-   */
-  extensions: string[];
-}
+import { FileFilter } from '@common/params'
 
 const data = defineModel({
   type: String,
   default: ''
-});
+})
 
 const props = defineProps({
-  placeholder: String,
   title: String,
-  filters: Array as PropType<Array<DialogFilter>>,
   defaultPath: String,
-  directory: Boolean,
-  recursive: Boolean,
-  canCreateDirectories: Boolean,
+  buttonLabel: String,
+  filters: {
+    type: Object as PropType<Array<FileFilter>>
+  },
+  properties: {
+    type: Object as PropType<
+      Array<
+        | 'openFile'
+        | 'openDirectory'
+        | 'multiSelections'
+        | 'showHiddenFiles'
+        | 'createDirectory'
+        | 'promptToCreate'
+        | 'noResolveAliases'
+        | 'treatPackageAsDirectory'
+        | 'dontAddToRecent'
+      >
+    >
+  },
+  message: String,
+  securityScopedBookmarks: Boolean,
+  placeholder: String,
   label: {
     type: String,
     default: ''
   }
-});
+})
 
 const btn = computed(() => {
-  if (props.label) return props.label;
-  if (props.directory) return '选择文件夹';
+  if (props.label) return props.label
+  if (props.properties?.includes('openDirectory')) return '选择文件夹'
   return '选择文件'
 })
 
 const handleSelect = () => {
-  open({
-    ...props,
-    multiple: false
-  }).then((result) => {
-    data.value = result || '';
+  window.dialogAPI.open(props).then((result) => {
+    data.value = result ? result[0] || '' : ''
   })
 }
 </script>
-<style scoped lang="less">
-
-</style>
+<style scoped lang="less"></style>

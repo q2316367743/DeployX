@@ -10,11 +10,11 @@
     </div>
     <input
       v-if="editable"
-      type="file"
       ref="fileInput"
+      type="file"
       accept="image/*"
-      @change="handleFileChange"
       style="display: none"
+      @change="handleFileChange"
     />
     <div v-if="editable" class="overlay" @click="triggerUpload">
       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -67,7 +67,7 @@ const fileInput = ref<HTMLInputElement | null>(null)
 async function uploadAttachment(file: File) {
   const fileName = `${useSnowflake().nextId()}.${file.name.split('.').pop()}`
   const f = window.pathAPI.join(APP_DATA_ASSET_DIR(), props.folder)
-  if (!(window.fsAPI.exists(f))) {
+  if (!window.fsAPI.exists(f)) {
     await window.fsAPI.mkdir(f, {
       recursive: true
     })

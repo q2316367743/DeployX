@@ -3,7 +3,7 @@
     <div class="welcome-section">
       <div class="welcome-content">
         <div class="logo-wrapper">
-          <img src="/logo.png" :alt="APP_NAME" class="logo" />
+          <img :src="logo" :alt="APP_NAME" class="logo" />
         </div>
         <div class="title-group">
           <h1 class="app-title">
@@ -144,6 +144,7 @@ import dayjs from 'dayjs'
 import ShangZanBtn from '@/pages/home/components/ShangZanBtn.vue'
 import { openSz } from '@/pages/home/func/OpenSz'
 import { APP_AUTHOR, APP_DESC, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
+import logo from '../../../../../resources/icon.png?asset'
 
 const router = useRouter()
 

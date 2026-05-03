@@ -3,8 +3,9 @@ import { join } from 'node:path'
 import { app, ipcMain } from 'electron'
 import { APP_ID, DatabaseExecuteResult } from '@common/global'
 
-const main = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'main.sql'))
-const deploy = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'main.sql'))
+const main = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'main.sqlite'))
+const deploy = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'log.sqlite'))
+
 
 async function execute(
   database: sqlite3.Database,
@@ -38,15 +39,15 @@ async function select(database: sqlite3.Database, query: string, values: Array<u
 }
 
 ipcMain.handle('/api/sql/main/execute', (_e, q, v) => {
-  return execute(main, q, v)
+  return execute(main, q, v || [])
 })
 ipcMain.handle('/api/sql/deploy/execute', (_e, q, v) => {
-  return execute(deploy, q, v)
+  return execute(deploy, q, v || [])
 })
 
 ipcMain.handle('/api/sql/main/select', (_e, q, v) => {
-  return select(main, q, v)
+  return select(main, q, v || [])
 })
 ipcMain.handle('/api/sql/deploy/select', (_e, q, v) => {
-  return select(deploy, q, v)
+  return select(deploy, q, v || [])
 })
