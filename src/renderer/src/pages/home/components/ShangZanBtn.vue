@@ -1,3 +1,35 @@
+<template>
+  <div class="btn-container">
+    <div class="btn-drawer transition-top">感谢...</div>
+    <div class="btn-drawer transition-bottom">...支持</div>
+
+    <button class="btn">
+      <span class="btn-text">赏赞</span>
+    </button>
+
+    <svg class="btn-corner" xmlns="http://www.w3.org/2000/svg" viewBox="-1 1 32 32">
+      <path
+        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
+      ></path>
+    </svg>
+    <svg class="btn-corner" xmlns="http://www.w3.org/2000/svg" viewBox="-1 1 32 32">
+      <path
+        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
+      ></path>
+    </svg>
+    <svg class="btn-corner" xmlns="http://www.w3.org/2000/svg" viewBox="-1 1 32 32">
+      <path
+        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
+      ></path>
+    </svg>
+    <svg class="btn-corner" xmlns="http://www.w3.org/2000/svg" viewBox="-1 1 32 32">
+      <path
+        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
+      ></path>
+    </svg>
+  </div>
+</template>
+
 <style scoped>
 .btn-container {
   --btn-color: #d8ff7c;
@@ -51,7 +83,7 @@
   padding: 0.25em 1em;
   font-size: 0.8em;
   font-weight: 600;
-  font-family: "Poppins", monospace;
+  font-family: 'Poppins', monospace;
   color: #0009;
 
   background: linear-gradient(#fff2, #0001), var(--btn-color);
@@ -87,7 +119,7 @@
   display: inline-block;
 
   font-size: 1.25em;
-  font-family: "Syne", "Poppins", "Inter", sans-serif;
+  font-family: 'Syne', 'Poppins', 'Inter', sans-serif;
   font-weight: 600;
   color: #5550;
 
@@ -126,17 +158,12 @@
 .btn-corner:nth-of-type(1) {
   top: 0;
   left: 0;
-  transform: translate(
-    calc(-1 * var(--corner-dist)),
-    calc(-1 * var(--corner-dist))
-  )
-  rotate(90deg);
+  transform: translate(calc(-1 * var(--corner-dist)), calc(-1 * var(--corner-dist))) rotate(90deg);
 }
 .btn-corner:nth-of-type(2) {
   top: 0;
   right: 0;
-  transform: translate(var(--corner-dist), calc(-1 * var(--corner-dist)))
-  rotate(180deg);
+  transform: translate(var(--corner-dist), calc(-1 * var(--corner-dist))) rotate(180deg);
 }
 .btn-corner:nth-of-type(3) {
   bottom: 0;
@@ -146,8 +173,7 @@
 .btn-corner:nth-of-type(4) {
   bottom: 0;
   left: 0;
-  transform: translate(calc(-1 * var(--corner-dist)), var(--corner-dist))
-  rotate(0deg);
+  transform: translate(calc(-1 * var(--corner-dist)), var(--corner-dist)) rotate(0deg);
 }
 
 .btn-container:has(.btn:hover),
@@ -174,10 +200,9 @@
     opacity: 1;
   }
   .btn-text {
-    filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006)
-    drop-shadow(0px 6px 2px #0003);
+    filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006) drop-shadow(0px 6px 2px #0003);
     -webkit-filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006)
-    drop-shadow(0px 6px 2px #0003);
+      drop-shadow(0px 6px 2px #0003);
     transform: scale(1.05);
     color: #0008;
   }
@@ -185,53 +210,53 @@
   --corner-color: #0004;
   .btn-corner:first-of-type {
     transform: translate(
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(90deg);
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(90deg);
     filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
   }
   .btn-corner:nth-of-type(2) {
     transform: translate(
-      calc(var(--corner-multiplier) * var(--corner-dist)),
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(180deg);
+        calc(var(--corner-multiplier) * var(--corner-dist)),
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(180deg);
     filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
   }
   @-moz-document url-prefix() {
     .btn-corner:nth-of-type(2) {
       filter: drop-shadow(10px -10px 1px var(--corner-color))
-      drop-shadow(20px -20px 2px var(--corner-color));
+        drop-shadow(20px -20px 2px var(--corner-color));
     }
   }
   .btn-corner:nth-of-type(3) {
     transform: translate(
-      calc(var(--corner-multiplier) * var(--corner-dist)),
-      calc(var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(-90deg);
+        calc(var(--corner-multiplier) * var(--corner-dist)),
+        calc(var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(-90deg);
     filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
   }
   .btn-corner:nth-of-type(4) {
     transform: translate(
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
-      calc(var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(0deg);
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
+        calc(var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(0deg);
     filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 1px var(--corner-color))
-    drop-shadow(-20px 20px 2px var(--corner-color));
+      drop-shadow(-20px 20px 2px var(--corner-color));
   }
 }
 
@@ -246,10 +271,9 @@
     transform: translateY(0px) scale(0.5);
   }
   .btn-text {
-    filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006)
-    drop-shadow(0px 6px 2px #0003);
+    filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006) drop-shadow(0px 6px 2px #0003);
     -webkit-filter: drop-shadow(0 1px 0 #fff6) drop-shadow(0 -1px 0 #0006)
-    drop-shadow(0px 6px 2px #0003);
+      drop-shadow(0px 6px 2px #0003);
     transform: scale(1);
     color: #000a;
   }
@@ -257,53 +281,53 @@
   --corner-multiplier: 0.95;
   .btn-corner:first-of-type {
     transform: translate(
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(90deg);
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(90deg);
     filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
   }
   .btn-corner:nth-of-type(2) {
     transform: translate(
-      calc(var(--corner-multiplier) * var(--corner-dist)),
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(180deg);
+        calc(var(--corner-multiplier) * var(--corner-dist)),
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(180deg);
     filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
   }
   @-moz-document url-prefix() {
     .btn-corner:nth-of-type(2) {
       filter: drop-shadow(10px -10px 2px var(--corner-color))
-      drop-shadow(20px -20px 3px var(--corner-color));
+        drop-shadow(20px -20px 3px var(--corner-color));
     }
   }
   .btn-corner:nth-of-type(3) {
     transform: translate(
-      calc(var(--corner-multiplier) * var(--corner-dist)),
-      calc(var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(-90deg);
+        calc(var(--corner-multiplier) * var(--corner-dist)),
+        calc(var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(-90deg);
     filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
   }
   .btn-corner:nth-of-type(4) {
     transform: translate(
-      calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
-      calc(var(--corner-multiplier) * var(--corner-dist))
-    )
-    rotate(0deg);
+        calc(-1 * var(--corner-multiplier) * var(--corner-dist)),
+        calc(var(--corner-multiplier) * var(--corner-dist))
+      )
+      rotate(0deg);
     filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
     -webkit-filter: drop-shadow(-10px 10px 2px var(--corner-color))
-    drop-shadow(-20px 20px 3px var(--corner-color));
+      drop-shadow(-20px 20px 3px var(--corner-color));
   }
 }
 
@@ -328,51 +352,3 @@
   }
 }
 </style>
-
-<template>
-  <div class="btn-container">
-    <div class="btn-drawer transition-top">感谢...</div>
-    <div class="btn-drawer transition-bottom">...支持</div>
-
-    <button class="btn">
-      <span class="btn-text">赏赞</span>
-    </button>
-
-    <svg
-      class="btn-corner"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="-1 1 32 32"
-    >
-      <path
-        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
-      ></path>
-    </svg>
-    <svg
-      class="btn-corner"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="-1 1 32 32"
-    >
-      <path
-        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
-      ></path>
-    </svg>
-    <svg
-      class="btn-corner"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="-1 1 32 32"
-    >
-      <path
-        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
-      ></path>
-    </svg>
-    <svg
-      class="btn-corner"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="-1 1 32 32"
-    >
-      <path
-        d="M32,32C14.355,32,0,17.645,0,0h.985c0,17.102,13.913,31.015,31.015,31.015v.985Z"
-      ></path>
-    </svg>
-  </div>
-</template>

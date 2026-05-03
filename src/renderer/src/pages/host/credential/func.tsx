@@ -1,7 +1,20 @@
-import { Button, Form, FormItem, Input, Radio, RadioGroup, Textarea } from 'tdesign-vue-next'
+import {
+  Button,
+  DrawerPlugin,
+  Form,
+  FormItem,
+  Input,
+  Radio,
+  RadioGroup,
+  Textarea
+} from 'tdesign-vue-next'
 import { FolderIcon, UploadIcon } from 'tdesign-icons-vue-next'
 import { addHostCredential, removeHostCredential, updateHostCredential } from '@/service'
-import { buildHostCredentialCore, type HostCredential, type HostCredentialCore } from '@/entity'
+import {
+  buildHostCredentialCore,
+  type HostCredential,
+  type HostCredentialCore
+} from '@common/entity'
 import { MessageUtil, MessageBoxUtil } from '@/util'
 
 function buildDefault(data: Ref<HostCredentialCore>) {

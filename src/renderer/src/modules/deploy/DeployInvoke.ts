@@ -1,6 +1,6 @@
 import { openDeployStepListDrawer } from '@/pages/project/components/deploy/DeployStepListDrawer'
 import { getDeployScript, getHost, getHostCredential } from '@/service'
-import { buildHostCore, type DeployScriptView, type HostCore } from '@/entity'
+import { buildHostCore, type DeployScriptView, type HostCore } from '@common/entity'
 
 export interface DeployInvokeProp extends Record<string, unknown> {
   // 执行的脚本

@@ -1,4 +1,4 @@
-import type { DeployLog } from '@/entity'
+import type { DeployLog } from '@common/entity'
 import { useLogSql } from '@/lib/sql'
 
 export async function deployLogList(stepId: string): Promise<Array<DeployLog>> {

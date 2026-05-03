@@ -1,5 +1,5 @@
-export * from "./JsonParser";
-export * from "./VttParser.ts";
+export * from './JsonParser'
+export * from './VttParser'
 
-export * from "./BaseMapper.ts";
-export * from "./QueryWrapper.ts";
+export * from './BaseMapper'
+export * from './QueryWrapper'

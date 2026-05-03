@@ -4,19 +4,35 @@
       <t-button theme="primary" block @click="handleAdd()">创建实例</t-button>
     </div>
     <div class="pia-body">
-      <div v-for="instance in instances" :class="['pia-item', {active: modelValue === instance.id}]" :key="instance.id"
-           @click="handleSelect(instance)" @contextmenu="openReleaseInstanceContextmenu({
-           instance_id: instance.id,
-           instance_name: instance.name,
-           instance_desc: instance.desc,
-           version_id: instance.current_version_id,
-           version_name: instance.version,
-           publish_user: instance.publish_user,
-           publish_time: instance.publish_time,
-           }, () => handleLoad(instance.id), $event)">
+      <div
+        v-for="instance in instances"
+        :key="instance.id"
+        :class="['pia-item', { active: modelValue === instance.id }]"
+        @click="handleSelect(instance)"
+        @contextmenu="
+          openReleaseInstanceContextmenu(
+            {
+              instance_id: instance.id,
+              instance_name: instance.name,
+              instance_desc: instance.desc,
+              version_id: instance.current_version_id,
+              version_name: instance.version,
+              publish_user: instance.publish_user,
+              publish_time: instance.publish_time
+            },
+            () => handleLoad(instance.id),
+            $event
+          )
+        "
+      >
         <div class="pia-item-title">{{ instance.name }}</div>
         <div class="flex justify-between">
-          <t-tag v-if="instance.current_version_id" variant="outline" theme="primary" class="pia-item-version">
+          <t-tag
+            v-if="instance.current_version_id"
+            variant="outline"
+            theme="primary"
+            class="pia-item-version"
+          >
             {{ instance.version }}
           </t-tag>
           <t-tag v-else variant="outline" theme="warning" class="pia-item-version">暂未部署</t-tag>
@@ -26,48 +42,48 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {listReleaseInstanceWithVersion, type ReleaseInstanceWithVersion} from "@/service";
+import { listReleaseInstanceWithVersion, type ReleaseInstanceWithVersion } from '@/service'
 import {
   openReleaseInstanceAdd,
   openReleaseInstanceContextmenu
-} from "@/pages/project/components/ReleaseInstanceEdit.tsx";
+} from '@/pages/project/components/ReleaseInstanceEdit'
 
 const modelValue = defineModel({
   type: String,
   default: ''
 })
 
-const route = useRoute();
+const route = useRoute()
 
-const projectId = route.params.id as string;
+const projectId = route.params.id as string
 
-const instances = ref<Array<ReleaseInstanceWithVersion>>([]);
+const instances = ref<Array<ReleaseInstanceWithVersion>>([])
 
 const init = async () => {
-  instances.value = await listReleaseInstanceWithVersion(projectId);
-};
+  instances.value = await listReleaseInstanceWithVersion(projectId)
+}
 
 const handleSelect = (instance: ReleaseInstanceWithVersion) => {
   if (modelValue.value === instance.id) {
-    modelValue.value = '';
-    return;
+    modelValue.value = ''
+    return
   }
-  modelValue.value = instance.id;
-};
+  modelValue.value = instance.id
+}
 
 const handleAdd = () => {
-  openReleaseInstanceAdd(projectId, init);
+  openReleaseInstanceAdd(projectId, init)
 }
 
 const handleLoad = (id: string) => {
-  init();
+  init()
   if (modelValue.value === id) {
-    modelValue.value = '';
+    modelValue.value = ''
   }
 }
 
 onMounted(() => {
-  init();
+  init()
 })
 </script>
 <style scoped lang="less">

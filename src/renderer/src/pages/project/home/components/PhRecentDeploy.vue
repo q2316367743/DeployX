@@ -3,12 +3,12 @@
     <t-list v-if="!loading" split size="small" class="h-300px overflow-auto">
       <t-list-item v-for="item in deployList" :key="item.id">
         <div class="deploy-source">
-          <div class="version-name">{{item.version}}</div>
+          <div class="version-name">{{ item.version }}</div>
           <t-tag class="instance-name" theme="primary" variant="outline" size="small">
             <template #icon>
               <location-icon />
             </template>
-            {{item.instance_name}}
+            {{ item.instance_name }}
           </t-tag>
         </div>
         <template #action>
@@ -16,7 +16,8 @@
             <span class="deploy-user">{{ item.deploy_user }}</span>
             <t-tag class="deploy-time" theme="warning" variant="outline" size="small">
               <calendar-icon />
-              {{ formatDatetime(item.deploy_time) }}</t-tag>
+              {{ formatDatetime(item.deploy_time) }}</t-tag
+            >
           </div>
         </template>
       </t-list-item>
@@ -31,33 +32,32 @@
 </template>
 
 <script lang="ts" setup>
-import { deployVersionInstance, type DeployVersionInstance } from '@/service/statistics';
-import MessageUtil from '@/util/model/MessageUtil';
-import {formatDatetime} from "@/util/lang/FormatUtil.ts";
-import {CalendarIcon, LocationIcon} from "tdesign-icons-vue-next";
+import { deployVersionInstance, type DeployVersionInstance } from '@/service/statistics'
+import { formatDatetime, MessageUtil } from '@/util'
+import { CalendarIcon, LocationIcon } from 'tdesign-icons-vue-next'
 
 const props = defineProps({
   projectId: {
     type: String,
-    required: true,
-  },
-});
+    required: true
+  }
+})
 
-const loading = ref(true);
-const deployList = ref<Array<DeployVersionInstance>>([]);
+const loading = ref(true)
+const deployList = ref<Array<DeployVersionInstance>>([])
 
 const loadData = async () => {
   try {
-    loading.value = true;
-    deployList.value = await deployVersionInstance(props.projectId);
+    loading.value = true
+    deployList.value = await deployVersionInstance(props.projectId)
   } catch (e) {
-    MessageUtil.error('获取最近部署记录失败', e);
+    MessageUtil.error('获取最近部署记录失败', e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
-onMounted(loadData);
+onMounted(loadData)
 </script>
 
 <style scoped lang="less">

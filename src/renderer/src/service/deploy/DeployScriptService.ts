@@ -4,7 +4,7 @@ import {
   type DeployScriptForm,
   type DeployScriptList,
   type DeployScriptView
-} from '@/entity'
+} from '@common/entity'
 
 export function listDeployScript(
   projectId: string,

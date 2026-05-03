@@ -28,7 +28,7 @@
 <script lang="ts" setup>
 import { listReleaseCredentials, type ReleaseCredentialView } from '@/service/release'
 import { CopyIcon } from 'tdesign-icons-vue-next'
-import type { ReleaseCredentialItem } from '@/entity'
+import type { ReleaseCredentialItem } from '@common/entity'
 import { MessageUtil } from '@/util'
 
 const props = defineProps({

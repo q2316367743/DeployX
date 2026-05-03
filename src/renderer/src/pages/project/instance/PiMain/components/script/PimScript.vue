@@ -13,28 +13,26 @@
           clearable
         >
           <template #prefix-icon>
-            <search-icon/>
+            <search-icon />
           </template>
         </t-input>
         <t-button theme="primary" @click="handleAdd">
           <template #icon>
-            <add-icon/>
+            <add-icon />
           </template>
           新增脚本
         </t-button>
       </div>
     </div>
 
-    <div class="script-grid" v-if="filteredScripts.length > 0">
-      <div
-        v-for="script in filteredScripts"
-        :key="script.id"
-        class="script-card"
-      >
+    <div v-if="filteredScripts.length > 0" class="script-grid">
+      <div v-for="script in filteredScripts" :key="script.id" class="script-card">
         <div class="card-header">
           <div class="card-title-row">
-            <play-circle-icon class="card-icon"
-                              :class="script.script_type === 'remote' ? 'icon-remote' : 'icon-local'"/>
+            <play-circle-icon
+              class="card-icon"
+              :class="script.script_type === 'remote' ? 'icon-remote' : 'icon-local'"
+            />
             <span class="card-title">{{ script.name }}</span>
           </div>
           <t-tag
@@ -48,12 +46,12 @@
 
         <div class="card-body">
           <p class="card-description">{{ script.description || '暂无描述' }}</p>
-          <div class="card-meta" v-if="script.local_work_dir">
-            <folder-1-icon class="meta-icon"/>
+          <div v-if="script.local_work_dir" class="card-meta">
+            <folder-1-icon class="meta-icon" />
             <span class="meta-text">{{ script.local_work_dir }}</span>
           </div>
-          <div class="card-meta" v-if="script.target_dir">
-            <link-unlink-icon class="meta-icon"/>
+          <div v-if="script.target_dir" class="card-meta">
+            <link-unlink-icon class="meta-icon" />
             <span class="meta-text">{{ script.target_dir }}</span>
           </div>
         </div>
@@ -70,84 +68,84 @@
       </div>
     </div>
 
-    <t-empty
-      v-else
-      description="暂无部署脚本，请添加"
-      :style="{ padding: '48px 0' }"
-    />
+    <t-empty v-else description="暂无部署脚本，请添加" :style="{ padding: '48px 0' }" />
   </div>
 </template>
 
 <script lang="ts" setup>
-import {type DeployScriptList} from "@/entity/deploy/DeployScript.ts";
-import {listDeployScript} from "@/service/deploy/DeployScriptService.ts";
-import {addScript, deleteScript, updateScript} from "./PimScriptFunc.tsx";
-import MessageUtil from "@/util/model/MessageUtil.ts";
-import {AddIcon, Folder1Icon, LinkUnlinkIcon, PlayCircleIcon, SearchIcon} from "tdesign-icons-vue-next";
-import {formatDatetime} from "@/util/lang/FormatUtil.ts";
-import {openDeployRecordDrawer} from "@/pages/project/components/deploy/DeployRecordDrawer.tsx";
-import MessageBoxUtil from "@/util/model/MessageBoxUtil.tsx";
-import {deployInvoke} from "@/modules/deploy";
+import { type DeployScriptList } from '@common/entity/deploy/DeployScript'
+import { listDeployScript } from '@/service/deploy/DeployScriptService'
+import { addScript, deleteScript, updateScript } from './PimScriptFunc'
+import { formatDatetime, MessageUtil, MessageBoxUtil } from '@/util'
+import {
+  AddIcon,
+  Folder1Icon,
+  LinkUnlinkIcon,
+  PlayCircleIcon,
+  SearchIcon
+} from 'tdesign-icons-vue-next'
+import { openDeployRecordDrawer } from '@/pages/project/components/deploy/DeployRecordDrawer'
+import { deployInvoke } from '@/modules/deploy'
 
 const props = defineProps({
   projectId: {
     type: String,
-    required: true,
+    required: true
   },
   instanceId: {
     type: String,
-    required: true,
+    required: true
   }
-});
+})
 
-const loading = ref(false);
-const scripts = ref<DeployScriptList[]>([]);
-const searchText = ref('');
+const loading = ref(false)
+const scripts = ref<DeployScriptList[]>([])
+const searchText = ref('')
 
 const filteredScripts = computed(() => {
-  if (!searchText.value) return scripts.value;
-  const keyword = searchText.value.toLowerCase();
-  return scripts.value.filter(s => s.name.toLowerCase().includes(keyword));
-});
+  if (!searchText.value) return scripts.value
+  const keyword = searchText.value.toLowerCase()
+  return scripts.value.filter((s) => s.name.toLowerCase().includes(keyword))
+})
 
 const formatTime = (timestamp: number) => {
-  return formatDatetime(timestamp);
-};
+  return formatDatetime(timestamp)
+}
 
 const loadData = async () => {
-  loading.value = true;
+  loading.value = true
   try {
-    scripts.value = await listDeployScript(props.projectId, props.instanceId);
+    scripts.value = await listDeployScript(props.projectId, props.instanceId)
   } catch (e) {
-    MessageUtil.error("获取脚本列表失败", e);
+    MessageUtil.error('获取脚本列表失败', e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 const handleAdd = () => {
-  addScript(props.projectId, props.instanceId, loadData);
-};
+  addScript(props.projectId, props.instanceId, loadData)
+}
 
 const handleEdit = (row: DeployScriptList) => {
-  updateScript(row, loadData);
-};
+  updateScript(row, loadData)
+}
 
 const handleDelete = (row: DeployScriptList) => {
-  deleteScript(row.id, loadData);
-};
+  deleteScript(row.id, loadData)
+}
 
 const handleExecute = (row: DeployScriptList) => {
-  MessageBoxUtil.confirm("是否执行脚本", "执行脚本").then(() => {
-    deployInvoke(row.id);
+  MessageBoxUtil.confirm('是否执行脚本', '执行脚本').then(() => {
+    deployInvoke(row.id)
   })
 }
 
 onMounted(() => {
-  loadData();
-});
+  loadData()
+})
 </script>
 
 <style scoped lang="less">
-@import "PimScript.less";
+@import 'PimScript.less';
 </style>

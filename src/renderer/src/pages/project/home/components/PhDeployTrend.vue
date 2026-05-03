@@ -10,37 +10,30 @@
 </template>
 
 <script lang="ts" setup>
-import { use } from 'echarts/core';
-import { CanvasRenderer } from 'echarts/renderers';
-import { LineChart } from 'echarts/charts';
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { LineChart } from 'echarts/charts'
 import {
   TitleComponent,
   TooltipComponent,
   GridComponent,
-  LegendComponent,
-} from 'echarts/components';
-import VChart from 'vue-echarts';
-import { deployDateCount, type DeployStatistics } from '@/service/statistics';
-import MessageUtil from '@/util/model/MessageUtil';
+  LegendComponent
+} from 'echarts/components'
+import VChart from 'vue-echarts'
+import { deployDateCount, type DeployStatistics } from '@/service/statistics'
+import { MessageUtil } from '@/util'
 
-use([
-  CanvasRenderer,
-  LineChart,
-  TitleComponent,
-  TooltipComponent,
-  GridComponent,
-  LegendComponent,
-]);
+use([CanvasRenderer, LineChart, TitleComponent, TooltipComponent, GridComponent, LegendComponent])
 
 const props = defineProps({
   projectId: {
     type: String,
-    required: true,
-  },
-});
+    required: true
+  }
+})
 
-const loading = ref(true);
-const statistics = ref<Array<DeployStatistics>>([]);
+const loading = ref(true)
+const statistics = ref<Array<DeployStatistics>>([])
 
 const chartOption = computed(() => ({
   tooltip: {
@@ -48,24 +41,24 @@ const chartOption = computed(() => ({
     axisPointer: {
       type: 'cross',
       label: {
-        backgroundColor: '#6a7985',
-      },
-    },
+        backgroundColor: '#6a7985'
+      }
+    }
   },
   grid: {
     left: '3%',
     right: '4%',
     bottom: '3%',
-    containLabel: true,
+    containLabel: true
   },
   xAxis: {
     type: 'category',
     boundaryGap: false,
-    data: statistics.value.map((item) => item.deploy_date),
+    data: statistics.value.map((item) => item.deploy_date)
   },
   yAxis: {
     type: 'value',
-    minInterval: 1,
+    minInterval: 1
   },
   series: [
     {
@@ -73,28 +66,28 @@ const chartOption = computed(() => ({
       type: 'line',
       smooth: true,
       areaStyle: {
-        opacity: 0.3,
+        opacity: 0.3
       },
       emphasis: {
-        focus: 'series',
+        focus: 'series'
       },
-      data: statistics.value.map((item) => item.deploy_count),
-    },
-  ],
-}));
+      data: statistics.value.map((item) => item.deploy_count)
+    }
+  ]
+}))
 
 const loadData = async () => {
   try {
-    loading.value = true;
-    statistics.value = await deployDateCount(props.projectId);
+    loading.value = true
+    statistics.value = await deployDateCount(props.projectId)
   } catch (e) {
-    MessageUtil.error('获取部署频率统计失败', e);
+    MessageUtil.error('获取部署频率统计失败', e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
-onMounted(loadData);
+onMounted(loadData)
 </script>
 
 <style scoped lang="less">

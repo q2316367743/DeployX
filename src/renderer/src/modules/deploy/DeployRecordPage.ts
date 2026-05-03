@@ -1,5 +1,5 @@
 import type { PageResponse } from '@common/global'
-import type { DeployRecord } from '@/entity'
+import type { DeployRecord } from '@common/entity'
 import { useLogSql } from '@/lib/sql'
 
 export async function deployRecordPage(

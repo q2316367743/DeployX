@@ -6,16 +6,21 @@
       <t-tab-panel label="物料" value="3"></t-tab-panel>
     </t-tabs>
     <div class="pvm-content">
-      <PvmGeneral v-if="active === '1'" :project-id="projectId" :version-id="versionId"/>
-      <PvmLog v-else-if="active === '2'" :project-id="projectId" :version-id="versionId"/>
-      <ReleaseAssetEdit v-else-if="active === '3'" :scope-id="versionId" scope="version" :project-id="projectId"/>
+      <PvmGeneral v-if="active === '1'" :project-id="projectId" :version-id="versionId" />
+      <PvmLog v-else-if="active === '2'" :project-id="projectId" :version-id="versionId" />
+      <ReleaseAssetEdit
+        v-else-if="active === '3'"
+        :scope-id="versionId"
+        scope="version"
+        :project-id="projectId"
+      />
     </div>
   </div>
 </template>
 <script lang="ts" setup>
-import PvmLog from "@/pages/project/version/PvMain/components/PvmLog.vue";
-import PvmGeneral from "@/pages/project/version/PvMain/components/PvmGeneral.vue";
-import ReleaseAssetEdit from "@/pages/project/components/asset/edit/ReleaseAssetEdit.vue";
+import PvmLog from '@/pages/project/version/PvMain/components/PvmLog.vue'
+import PvmGeneral from '@/pages/project/version/PvMain/components/PvmGeneral.vue'
+import ReleaseAssetEdit from '@/pages/project/components/asset/edit/ReleaseAssetEdit.vue'
 
 const props = defineProps({
   versionId: {
@@ -26,14 +31,13 @@ const props = defineProps({
     type: String,
     required: true
   }
-});
+})
 
 const active = ref('1')
 
 onMounted(() => {
-  console.log(props.versionId, Date.now().toString());
+  console.log(props.versionId, Date.now().toString())
 })
-
 </script>
 <style scoped lang="less">
 .pv-main {

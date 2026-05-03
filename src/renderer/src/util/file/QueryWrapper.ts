@@ -2,7 +2,7 @@ import { logDebug } from '@/lib/log'
 import { generatePlaceholders, stringifyJsonWithBigIntSupport } from '@/util'
 import type { PageResponse } from '@common/global'
 import { SqlBase } from '@/lib/sql'
-import { BaseEntity } from '@/entity/BaseEntity'
+import { BaseEntity } from '@common/entity/BaseEntity'
 
 export class QueryChain<T extends BaseEntity, N extends string, K extends keyof T = keyof T> {
   private readonly db: SqlBase<N>

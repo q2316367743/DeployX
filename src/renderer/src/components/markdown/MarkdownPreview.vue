@@ -1,12 +1,19 @@
 <template>
   <div class="markdown-preview">
-    <MdPreview :modelValue="content" preview-theme="vuepress" code-theme="github" no-mermaid no-katex :theme="theme"/>
+    <MdPreview
+      :model-value="content"
+      preview-theme="vuepress"
+      code-theme="github"
+      no-mermaid
+      no-katex
+      :theme="theme"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import {MdPreview} from "md-editor-v3";
-import {isDark} from "@/global/Constants.ts";
+import { MdPreview } from 'md-editor-v3'
+import { isDark } from '@/global/Constants'
 
 defineProps({
   content: {
@@ -15,13 +22,10 @@ defineProps({
   }
 })
 
-const theme = computed(() => isDark.value ? "dark" : "light")
-
-
+const theme = computed(() => (isDark.value ? 'dark' : 'light'))
 </script>
 
 <style scoped lang="less">
-
 .markdown-preview {
   height: calc(100% - 16px);
   padding: 8px;
@@ -31,13 +35,16 @@ const theme = computed(() => isDark.value ? "dark" : "light")
   color: #252933;
   word-wrap: break-word;
 
-
   :deep(.md-editor) {
     background-color: transparent !important;
   }
 
-  :deep(h1), :deep(h2), :deep(h3),
-  :deep(h4), :deep(h5), :deep(h6) {
+  :deep(h1),
+  :deep(h2),
+  :deep(h3),
+  :deep(h4),
+  :deep(h5),
+  :deep(h6) {
     margin: 24px 0 16px;
     font-weight: 600;
     line-height: 1.4;
@@ -90,7 +97,8 @@ const theme = computed(() => isDark.value ? "dark" : "light")
     }
   }
 
-  :deep(ul), :deep(ol) {
+  :deep(ul),
+  :deep(ol) {
     margin: 0 0 16px;
     padding-left: 2em;
   }
@@ -99,7 +107,8 @@ const theme = computed(() => isDark.value ? "dark" : "light")
     margin: 4px 0;
   }
 
-  :deep(li > ul), :deep(li > ol) {
+  :deep(li > ul),
+  :deep(li > ol) {
     margin: 4px 0;
   }
 
@@ -122,7 +131,8 @@ const theme = computed(() => isDark.value ? "dark" : "light")
     font-size: 14px;
   }
 
-  :deep(th), :deep(td) {
+  :deep(th),
+  :deep(td) {
     border: 1px solid #e5e6eb;
     padding: 10px 14px;
     text-align: left;
@@ -192,7 +202,7 @@ const theme = computed(() => isDark.value ? "dark" : "light")
     }
   }
 
-  :deep(input[type="checkbox"]) {
+  :deep(input[type='checkbox']) {
     margin-right: 6px;
   }
 
@@ -200,7 +210,8 @@ const theme = computed(() => isDark.value ? "dark" : "light")
   html.dark & {
     color: #e5e6eb;
 
-    :deep(h1), :deep(h2) {
+    :deep(h1),
+    :deep(h2) {
       border-bottom-color: #3a3f4b;
     }
 
@@ -227,7 +238,8 @@ const theme = computed(() => isDark.value ? "dark" : "light")
       background: #2a2d31;
     }
 
-    :deep(th), :deep(td) {
+    :deep(th),
+    :deep(td) {
       border-color: #3a3f4b;
     }
 

@@ -10,15 +10,15 @@
         :class="{
           'tree-item': true,
           'file-item': true,
-          'active': activeValue === node.value
+          active: activeValue === node.value
         }"
         @click="handleClick(node)"
         @contextmenu.stop="handleContextMenu(node, $event)"
       >
         <div class="item-content">
-          <textbox-icon v-if="node.type === 1"/>
-          <file-code-icon v-else-if="node.type === 2"/>
-          <file-icon v-else/>
+          <textbox-icon v-if="node.type === 1" />
+          <file-code-icon v-else-if="node.type === 2" />
+          <file-icon v-else />
           <span class="item-text">{{ node.label }}</span>
         </div>
       </div>
@@ -27,33 +27,32 @@
 </template>
 
 <script lang="ts" setup>
-import {FileCodeIcon, FileIcon, TextboxIcon} from "tdesign-icons-vue-next";
-import type {ReleaseAssetListItemType} from "@/pages/project/components/asset/types.ts";
+import { FileCodeIcon, FileIcon, TextboxIcon } from 'tdesign-icons-vue-next'
+import type { ReleaseAssetListItemType } from '@/pages/project/components/asset/types'
 
 interface TreeNode {
-  label: string;
-  value: string;
-  type: ReleaseAssetListItemType;
+  label: string
+  value: string
+  type: ReleaseAssetListItemType
 }
 
 interface Props {
-  nodes: TreeNode[];
-  level?: number;
-  activeValue?: string;
+  nodes: TreeNode[]
+  level?: number
+  activeValue?: string
 }
 
-const {level = 0, activeValue = ''} = defineProps<Props>();
+const { level = 0, activeValue = '' } = defineProps<Props>()
 
-const emit = defineEmits(['select', 'contextmenu']);
-
+const emit = defineEmits(['select', 'contextmenu'])
 
 const handleClick = (node: TreeNode) => {
-  emit('select', node.value);
-};
+  emit('select', node.value)
+}
 
 const handleContextMenu = (node: TreeNode, e: PointerEvent) => {
-  emit('contextmenu', {node, e});
-};
+  emit('contextmenu', { node, e })
+}
 </script>
 
 <style scoped lang="less">

@@ -1,34 +1,33 @@
 <template>
   <app-tool-layout title="版本">
     <div class="project-version">
-      <pv-aside v-model="versionId"/>
+      <pv-aside v-model="versionId" />
       <div class="pv-content">
-        <pv-main v-if="versionId && show" :version-id="versionId" :project-id="projectId"/>
-        <empty-result v-else title="请在左侧选择版本"/>
+        <pv-main v-if="versionId && show" :version-id="versionId" :project-id="projectId" />
+        <empty-result v-else title="请在左侧选择版本" />
       </div>
     </div>
   </app-tool-layout>
 </template>
 <script lang="ts" setup>
-import PvAside from "@/pages/project/version/components/PvAside.vue";
-import PvMain from "@/pages/project/version/PvMain/PvMain.vue";
+import PvAside from '@/pages/project/version/components/PvAside.vue'
+import PvMain from '@/pages/project/version/PvMain/PvMain.vue'
 
-const route = useRoute();
+const route = useRoute()
 
-const projectId = route.params.id as string;
+const projectId = route.params.id as string
 
-const versionId = ref('');
-const show = ref(true);
+const versionId = ref('')
+const show = ref(true)
 
 watch(versionId, (n, o) => {
   if (n && o) {
-    show.value = false;
+    show.value = false
     nextTick(() => {
-      show.value = true;
+      show.value = true
     })
   }
 })
-
 </script>
 <style scoped lang="less">
 .project-version {

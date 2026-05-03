@@ -8,7 +8,7 @@ import type {
   ReleaseProjectCore,
   ReleaseVersion,
   ReleaseVersionLog
-} from '@/entity'
+} from '@common/entity'
 import { APP_DATA_ASSET_DIR } from '@/global/Constants'
 
 export async function listReleaseProject() {
@@ -28,7 +28,9 @@ export async function addReleaseProject(project: ReleaseProjectCore) {
     updated_at: Date.now()
   })
   // 创建相关目录
-  await window.fsAPI.mkdir(window.pathAPI.join(APP_DATA_ASSET_DIR(), id, 'version'), { recursive: true })
+  await window.fsAPI.mkdir(window.pathAPI.join(APP_DATA_ASSET_DIR(), id, 'version'), {
+    recursive: true
+  })
   await window.fsAPI.mkdir(window.pathAPI.join(APP_DATA_ASSET_DIR(), id, 'instance'), {
     recursive: true
   })

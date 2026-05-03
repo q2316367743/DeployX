@@ -1,11 +1,9 @@
 import { logDebug } from '@/lib/log'
 import { generatePlaceholders, useSnowflake } from '@/util'
 import { SqlBase } from '@/lib/sql'
-import { BaseEntity } from '@/entity/BaseEntity'
+import { BaseEntity } from '@common/entity/BaseEntity'
 
-export interface TableLike extends BaseEntity {
-  id: string
-}
+export interface TableLike extends BaseEntity {}
 
 export class BaseMapper<T extends TableLike, N extends string> {
   protected readonly db: SqlBase<N>

@@ -1,5 +1,5 @@
 import { useSql } from '@/lib/sql'
-import type { Host, HostCore } from '@/entity'
+import type { Host, HostCore } from '@common/entity'
 
 export function listHost(name?: string) {
   return useSql().query<Host>('host').like('name', name).list()

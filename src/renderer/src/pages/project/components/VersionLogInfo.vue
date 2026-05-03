@@ -19,7 +19,7 @@
 </template>
 <script lang="ts" setup>
 import { listReleaseVersionLog, type ReleaseVersionWithLog } from '@/service'
-import { VersionLogTypeColor, VersionLogTypeText } from '@/entity'
+import { VersionLogTypeColor, VersionLogTypeText } from '@common/entity'
 import VersionTitle from '@/pages/project/components/VersionTitle.vue'
 import { MessageUtil, formatDatetime } from '@/util'
 

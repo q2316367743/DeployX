@@ -8,14 +8,13 @@
   </div>
 </template>
 <script lang="ts" setup>
-import type {PropType} from "vue";
-import type {ReleaseVersion} from "@/entity";
-import {formatDatetime} from "@/util/lang/FormatUtil.ts";
+import type { ReleaseVersion } from '@common/entity'
+import { formatDatetime } from '@/util'
 
 defineProps({
   version: {
     type: Object as PropType<ReleaseVersion>,
-    required: true,
+    required: true
   }
 })
 </script>

@@ -5,9 +5,9 @@
 </template>
 
 <script setup lang="ts">
-import * as monaco from 'monaco-editor';
-import {isDark} from "@/global/Constants.ts"
-import type {MonacoLanguage} from "@/modules/monaco"
+import * as monaco from 'monaco-editor'
+import { isDark } from '@/global/Constants'
+import type { MonacoLanguage } from '@/modules/monaco'
 
 const modelValue = defineModel({
   type: String,
@@ -15,23 +15,21 @@ const modelValue = defineModel({
 })
 
 interface Props {
-  language: MonacoLanguage;
-  readonly?: boolean;
-  height?: string;
+  language: MonacoLanguage
+  readonly?: boolean
+  height?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   readonly: false,
-  height: '100%',
-});
+  height: '100%'
+})
 
-
-const containerRef = ref<HTMLElement>();
-let editor: monaco.editor.IStandaloneCodeEditor | null = null;
-
+const containerRef = ref<HTMLElement>()
+let editor: monaco.editor.IStandaloneCodeEditor | null = null
 
 const initEditor = async () => {
-  if (!containerRef.value) return;
+  if (!containerRef.value) return
 
   editor = monaco.editor.create(containerRef.value, {
     value: modelValue.value,
@@ -45,49 +43,44 @@ const initEditor = async () => {
     lineNumbers: 'on',
     wordWrap: 'on',
     padding: { top: 10, bottom: 10 }
-  });
+  })
 
   editor.onDidChangeModelContent(() => {
-    const value = editor?.getValue() ?? '';
-    modelValue.value = value;
-  });
+    modelValue.value = editor?.getValue() ?? ''
+  })
 
-  watch(isDark, value => {
+  watch(isDark, (value) => {
     editor?.updateOptions({
       theme: value ? 'vs-dark' : 'vs'
     })
-  });
-
-};
+  })
+}
 
 onMounted(() => {
-  initEditor();
-});
+  initEditor()
+})
 
 onUnmounted(() => {
-  editor?.dispose();
-});
+  editor?.dispose()
+})
 
-watch(
-  modelValue,
-  (newValue) => {
-    if (editor && newValue !== editor.getValue()) {
-      editor.setValue(newValue);
-    }
+watch(modelValue, (newValue) => {
+  if (editor && newValue !== editor.getValue()) {
+    editor.setValue(newValue)
   }
-);
+})
 
 watch(
   () => props.language,
   (newLanguage) => {
     if (editor) {
-      const model = editor.getModel();
+      const model = editor.getModel()
       if (model) {
-        monaco.editor.setModelLanguage(model, newLanguage);
+        monaco.editor.setModelLanguage(model, newLanguage)
       }
     }
   }
-);
+)
 </script>
 
 <style scoped lang="less">

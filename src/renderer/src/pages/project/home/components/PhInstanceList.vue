@@ -12,21 +12,19 @@
   </t-card>
 </template>
 <script lang="ts" setup>
-import {groupReleaseInstanceVersion, type ReleaseInstanceVersion} from "@/service";
+import { groupReleaseInstanceVersion, type ReleaseInstanceVersion } from '@/service'
 
 const props = defineProps({
   projectId: {
     type: String,
-    required: true,
-  },
+    required: true
+  }
 })
 
-const list = ref<Array<ReleaseInstanceVersion>>([]);
+const list = ref<Array<ReleaseInstanceVersion>>([])
 
 onMounted(async () => {
-  list.value = await groupReleaseInstanceVersion(props.projectId);
+  list.value = await groupReleaseInstanceVersion(props.projectId)
 })
 </script>
-<style scoped lang="less">
-
-</style>
+<style scoped lang="less"></style>

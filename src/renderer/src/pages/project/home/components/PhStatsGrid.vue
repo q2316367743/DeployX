@@ -19,25 +19,20 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {
-  countReleaseDeploy,
-  countReleaseInstance,
-  countReleaseVersion,
-} from "@/service";
-import MessageUtil from "@/util/model/MessageUtil.ts";
+import { countReleaseDeploy, countReleaseInstance, countReleaseVersion } from '@/service'
+import { MessageUtil } from '@/util'
 
 const props = defineProps({
   projectId: {
     type: String,
-    required: true,
+    required: true
   },
   latestVersion: String
 })
 
-const instanceCount = ref(0);
-const versionCount = ref(0);
-const deployCount = ref(0);
-
+const instanceCount = ref(0)
+const versionCount = ref(0)
+const deployCount = ref(0)
 
 onMounted(async () => {
   try {
@@ -46,12 +41,12 @@ onMounted(async () => {
       countReleaseInstance(props.projectId),
       countReleaseVersion(props.projectId),
       countReleaseDeploy(props.projectId)
-    ]);
-    instanceCount.value = res3;
-    versionCount.value = res4;
-    deployCount.value = res5;
+    ])
+    instanceCount.value = res3
+    versionCount.value = res4
+    deployCount.value = res5
   } catch (e) {
-    MessageUtil.error("获取项目失败", e);
+    MessageUtil.error('获取项目失败', e)
   }
 })
 </script>
@@ -88,5 +83,4 @@ onMounted(async () => {
     }
   }
 }
-
 </style>

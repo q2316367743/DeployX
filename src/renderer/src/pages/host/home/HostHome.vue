@@ -3,7 +3,7 @@
     <template #action>
       <t-button theme="primary" @click="handleAdd">
         <template #icon>
-          <add-icon/>
+          <add-icon />
         </template>
         新增主机
       </t-button>
@@ -23,7 +23,7 @@
               clearable
             >
               <template #prefix-icon>
-                <search-icon/>
+                <search-icon />
               </template>
             </t-input>
           </div>
@@ -40,7 +40,7 @@
         >
           <template #name="{ row }">
             <div class="host-name">
-              <server-icon class="type-icon"/>
+              <server-icon class="type-icon" />
               <span>{{ row.name }}</span>
             </div>
           </template>
@@ -49,10 +49,22 @@
           </template>
           <template #auth_type="{ row }">
             <t-tag
-              :theme="row.auth_type === 'password' ? 'success' : row.auth_type === 'secret' ? 'warning' : 'primary'"
+              :theme="
+                row.auth_type === 'password'
+                  ? 'success'
+                  : row.auth_type === 'secret'
+                    ? 'warning'
+                    : 'primary'
+              "
               variant="light"
             >
-              {{ row.auth_type === 'password' ? '密码认证' : row.auth_type === 'secret' ? '密钥认证' : '凭证认证' }}
+              {{
+                row.auth_type === 'password'
+                  ? '密码认证'
+                  : row.auth_type === 'secret'
+                    ? '密钥认证'
+                    : '凭证认证'
+              }}
             </t-tag>
           </template>
           <template #auth_user="{ row }">
@@ -60,18 +72,8 @@
           </template>
           <template #action="{ row }">
             <div class="action-cell">
-              <t-link
-                theme="primary"
-                @click="handleEdit(row)"
-              >
-                编辑
-              </t-link>
-              <t-link
-                theme="danger"
-                @click="handleDelete(row)"
-              >
-                删除
-              </t-link>
+              <t-link theme="primary" @click="handleEdit(row)"> 编辑 </t-link>
+              <t-link theme="danger" @click="handleDelete(row)"> 删除 </t-link>
             </div>
           </template>
         </t-table>
@@ -81,51 +83,51 @@
 </template>
 
 <script lang="ts" setup>
-import type {Host} from "@/entity";
-import {listHost} from "@/service";
-import {addHomeHost, deleteHomeHost, updateHomeHost} from "@/pages/host/home/func.tsx";
-import MessageUtil from "@/util/model/MessageUtil.ts";
-import {AddIcon, SearchIcon, ServerIcon} from "tdesign-icons-vue-next";
-import type {PrimaryTableCol} from "tdesign-vue-next";
+import { AddIcon, SearchIcon, ServerIcon } from 'tdesign-icons-vue-next'
+import type { PrimaryTableCol } from 'tdesign-vue-next'
+import type { Host } from '@common/entity'
+import { listHost } from '@/service'
+import { addHomeHost, deleteHomeHost, updateHomeHost } from '@/pages/host/home/func'
+import { MessageUtil } from '@/util'
 
-const loading = ref(false);
-const hosts = ref<Host[]>([]);
-const searchText = ref('');
+const loading = ref(false)
+const hosts = ref<Host[]>([])
+const searchText = ref('')
 
 const columns: Array<PrimaryTableCol> = [
-  {colKey: 'name', title: '主机名称', width: 180, fixed: 'left'},
-  {colKey: 'host-port', title: '地址:端口', width: 180},
-  {colKey: 'auth_type', title: '认证方式', width: 120},
-  {colKey: 'auth_user', title: '认证用户', width: 120},
-  {colKey: 'action', title: '操作', width: 120, fixed: 'right'},
-];
+  { colKey: 'name', title: '主机名称', width: 180, fixed: 'left' },
+  { colKey: 'host-port', title: '地址:端口', width: 180 },
+  { colKey: 'auth_type', title: '认证方式', width: 120 },
+  { colKey: 'auth_user', title: '认证用户', width: 120 },
+  { colKey: 'action', title: '操作', width: 120, fixed: 'right' }
+]
 
 const loadData = async () => {
-  loading.value = true;
+  loading.value = true
   try {
-    hosts.value = await listHost(searchText.value ? searchText.value : undefined);
+    hosts.value = await listHost(searchText.value ? searchText.value : undefined)
   } catch (e) {
-    MessageUtil.error("获取主机列表失败", e);
+    MessageUtil.error('获取主机列表失败', e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 const handleAdd = () => {
-  addHomeHost(loadData);
-};
+  addHomeHost(loadData)
+}
 
 const handleEdit = (row: Host) => {
-  updateHomeHost(row, loadData);
-};
+  updateHomeHost(row, loadData)
+}
 
 const handleDelete = (row: Host) => {
-  deleteHomeHost(row.id, loadData);
-};
+  deleteHomeHost(row.id, loadData)
+}
 
 onMounted(() => {
-  loadData();
-});
+  loadData()
+})
 </script>
 
 <style scoped lang="less">

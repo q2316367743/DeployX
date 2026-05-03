@@ -1,20 +1,19 @@
-import type {BaseEntity} from "@/entity/BaseEntity.ts";
+import type { BaseEntity } from '@common/entity'
 
-export type ReleaseAssetMetaScope = 'version' | 'instance';
-export type ReleaseAssetMetaFileType = 'document' | 'sql' | 'other';
+export type ReleaseAssetMetaScope = 'version' | 'instance'
+export type ReleaseAssetMetaFileType = 'document' | 'sql' | 'other'
 
 export interface ReleaseAssetMetaCore {
-
   /**
    * 文件所在目录，如果为空则代表是根目录
    * @example sql/init.sql
    */
-  relative_path: string;
+  relative_path: string
 
   /**
    * 文件名
    */
-  file_name: string;
+  file_name: string
 
   /**
    * 文件类型
@@ -23,25 +22,22 @@ export interface ReleaseAssetMetaCore {
    * - sql: sql 文件
    * - other: 其他文件
    */
-  file_type: ReleaseAssetMetaFileType;
-
+  file_type: ReleaseAssetMetaFileType
 }
 
 export interface ReleaseAssetMeta extends BaseEntity, ReleaseAssetMetaCore {
-
   /**
    * 所属项目
    */
-  project_id: string;
+  project_id: string
 
   /**
    * 作用域
    */
-  scope: ReleaseAssetMetaScope;
+  scope: ReleaseAssetMetaScope
 
   /**
    * 作用域ID
    */
-  scope_id: string;
-
+  scope_id: string
 }

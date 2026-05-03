@@ -1,5 +1,10 @@
 import { useSql } from '@/lib/sql'
-import type { ReleaseDeploy, ReleaseDeployCore, ReleaseInstance, ReleaseVersion } from '@/entity'
+import type {
+  ReleaseDeploy,
+  ReleaseDeployCore,
+  ReleaseInstance,
+  ReleaseVersion
+} from '@common/entity'
 import dayjs from 'dayjs'
 
 export async function addReleaseDeployService(prop: ReleaseDeployCore) {

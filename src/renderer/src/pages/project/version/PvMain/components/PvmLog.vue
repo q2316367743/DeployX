@@ -2,33 +2,18 @@
   <div v-if="init" class="pvm-log">
     <wd-cell-group title="版本日志">
       <template #actions>
-        <t-button theme="primary" size="small" @click="handleAdd">
-          添加日志
-        </t-button>
+        <t-button theme="primary" size="small" @click="handleAdd"> 添加日志 </t-button>
       </template>
 
       <div v-if="content.length === 0" class="empty-log">
-        <t-empty title="暂无版本日志" description="点击上方按钮添加日志"/>
+        <t-empty title="暂无版本日志" description="点击上方按钮添加日志" />
       </div>
 
       <div v-else class="log-list">
         <div v-for="(item, index) in content" :key="index" class="log-item">
-          <t-select
-            v-model="item.type"
-            :options="typeOptions"
-            class="type-select"
-          />
-          <t-input
-            v-model="item.content"
-            placeholder="请输入日志内容"
-            class="log-content-input"
-          />
-          <t-button
-            variant="text"
-            theme="danger"
-            size="small"
-            @click="handleDelete(index)"
-          >
+          <t-select v-model="item.type" :options="typeOptions" class="type-select" />
+          <t-input v-model="item.content" placeholder="请输入日志内容" class="log-content-input" />
+          <t-button variant="text" theme="danger" size="small" @click="handleDelete(index)">
             删除
           </t-button>
         </div>
@@ -36,17 +21,15 @@
     </wd-cell-group>
 
     <div v-if="content.length > 0" class="save-bar">
-      <t-button theme="primary" @click="handleSave" :loading="saving">
-        保存日志
-      </t-button>
+      <t-button theme="primary" :loading="saving" @click="handleSave"> 保存日志 </t-button>
     </div>
   </div>
-  <loading-result v-else/>
+  <loading-result v-else />
 </template>
 <script lang="ts" setup>
-import {getReleaseVersionLog, saveReleaseVersionLog} from "@/service";
-import {VersionLogTypeText, type VersionLogContent, type VersionLogType} from "@/entity";
-import MessageUtil from "@/util/model/MessageUtil.ts";
+import { getReleaseVersionLog, saveReleaseVersionLog } from '@/service'
+import { VersionLogTypeText, type VersionLogContent, type VersionLogType } from '@common/entity'
+import { MessageUtil } from '@/util'
 
 const props = defineProps({
   versionId: {
@@ -57,57 +40,57 @@ const props = defineProps({
     type: String,
     required: true
   }
-});
+})
 
-const init = ref(false);
-const saving = ref(false);
-const content = ref<Array<VersionLogContent>>([]);
+const init = ref(false)
+const saving = ref(false)
+const content = ref<Array<VersionLogContent>>([])
 
 const typeOptions = computed(() => {
   return Object.entries(VersionLogTypeText).map(([value, label]) => ({
     label,
     value: Number(value) as VersionLogType
-  }));
-});
+  }))
+})
 
 const handleAdd = () => {
   content.value.push({
     type: 1 as VersionLogType,
     content: ''
-  });
-};
+  })
+}
 
 const handleDelete = (index: number) => {
-  content.value.splice(index, 1);
-};
+  content.value.splice(index, 1)
+}
 
 const handleSave = async () => {
-  const validContent = content.value.filter(item => item.content.trim());
+  const validContent = content.value.filter((item) => item.content.trim())
   if (validContent.length === 0) {
-    MessageUtil.warning("请至少添加一条有效的日志内容");
-    return;
+    MessageUtil.warning('请至少添加一条有效的日志内容')
+    return
   }
 
-  saving.value = true;
+  saving.value = true
   try {
-    await saveReleaseVersionLog(props.versionId, validContent);
-    content.value = validContent;
-    MessageUtil.success("保存成功");
+    await saveReleaseVersionLog(props.versionId, validContent)
+    content.value = validContent
+    MessageUtil.success('保存成功')
   } catch (e) {
-    MessageUtil.error("保存失败", e);
+    MessageUtil.error('保存失败', e)
   } finally {
-    saving.value = false;
+    saving.value = false
   }
-};
+}
 
 onMounted(async () => {
   try {
-    const res = await getReleaseVersionLog(props.versionId);
-    content.value = res?.content || [];
+    const res = await getReleaseVersionLog(props.versionId)
+    content.value = res?.content || []
   } finally {
-    init.value = true;
+    init.value = true
   }
-});
+})
 </script>
 <style scoped lang="less">
 .pvm-log {

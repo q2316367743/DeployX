@@ -3,7 +3,7 @@
     <template #action>
       <t-button theme="primary" @click="handleAdd">
         <template #icon>
-          <add-icon/>
+          <add-icon />
         </template>
         新增凭证
       </t-button>
@@ -23,7 +23,7 @@
               clearable
             >
               <template #prefix-icon>
-                <search-icon/>
+                <search-icon />
               </template>
             </t-input>
           </div>
@@ -40,15 +40,12 @@
         >
           <template #name="{ row }">
             <div class="credential-name">
-              <t-icon :name="row.type === 'password' ? 'lock-on' : 'key'" class="type-icon"/>
+              <t-icon :name="row.type === 'password' ? 'lock-on' : 'key'" class="type-icon" />
               <span>{{ row.name }}</span>
             </div>
           </template>
           <template #type="{ row }">
-            <t-tag
-              :theme="row.type === 'password' ? 'success' : 'warning'"
-              variant="light"
-            >
+            <t-tag :theme="row.type === 'password' ? 'success' : 'warning'" variant="light">
               {{ row.type === 'password' ? '密码凭证' : '密钥凭证' }}
             </t-tag>
           </template>
@@ -57,18 +54,8 @@
           </template>
           <template #action="{ row }">
             <div class="action-cell">
-              <t-link
-                theme="primary"
-                @click="handleEdit(row)"
-              >
-                编辑
-              </t-link>
-              <t-link
-                theme="danger"
-                @click="handleDelete(row)"
-              >
-                删除
-              </t-link>
+              <t-link theme="primary" @click="handleEdit(row)"> 编辑 </t-link>
+              <t-link theme="danger" @click="handleDelete(row)"> 删除 </t-link>
             </div>
           </template>
         </t-table>
@@ -78,50 +65,54 @@
 </template>
 
 <script lang="ts" setup>
-import type {HostCredential} from "@/entity";
-import {listHostCredential} from "@/service";
-import {addHomeCredential, deleteHomeCredential, updateHomeCredential} from "@/pages/host/credential/func.tsx";
-import MessageUtil from "@/util/model/MessageUtil.ts";
-import {AddIcon, SearchIcon} from "tdesign-icons-vue-next";
-import type {PrimaryTableCol} from "tdesign-vue-next";
+import { AddIcon, SearchIcon } from 'tdesign-icons-vue-next'
+import type { PrimaryTableCol } from 'tdesign-vue-next'
+import type { HostCredential } from '@common/entity'
+import { listHostCredential } from '@/service'
+import {
+  addHomeCredential,
+  deleteHomeCredential,
+  updateHomeCredential
+} from '@/pages/host/credential/func'
+import { MessageUtil } from '@/util'
 
-const loading = ref(false);
-const credentials = ref<HostCredential[]>([]);
-const searchText = ref('');
+const loading = ref(false)
+const credentials = ref<HostCredential[]>([])
+const searchText = ref('')
 
 const columns: Array<PrimaryTableCol> = [
-  {colKey: 'name', title: '凭证名称', width: 200, fixed: 'left'},
-  {colKey: 'type', title: '类型', width: 120},
-  {colKey: 'username', title: '用户名', width: 150},
-  {colKey: 'action', title: '操作', width: 120, fixed: 'right'},
-];
+  { colKey: 'name', title: '凭证名称', width: 200, fixed: 'left' },
+  { colKey: 'type', title: '类型', width: 120 },
+  { colKey: 'username', title: '用户名', width: 150 },
+  { colKey: 'action', title: '操作', width: 120, fixed: 'right' }
+]
 
 const loadData = async () => {
-  loading.value = true;
+  loading.value = true
   try {
-    credentials.value = await listHostCredential(searchText.value ? searchText.value : undefined);
+    credentials.value = await listHostCredential(searchText.value ? searchText.value : undefined)
   } catch (e) {
-    MessageUtil.error("获取凭证列表失败", e);
+    MessageUtil.error('获取凭证列表失败', e)
   } finally {
-    loading.value = false;
+    loading.value = false
   }
-};
+}
 
 const handleAdd = () => {
-  addHomeCredential(loadData);
-};
+  addHomeCredential(loadData)
+}
 
 const handleEdit = (row: HostCredential) => {
-  updateHomeCredential(row, loadData);
-};
+  updateHomeCredential(row, loadData)
+}
 
 const handleDelete = (row: HostCredential) => {
-  deleteHomeCredential(row.id, loadData);
-};
+  deleteHomeCredential(row.id, loadData)
+}
 
 onMounted(() => {
-  loadData();
-});
+  loadData()
+})
 </script>
 
 <style scoped lang="less">
