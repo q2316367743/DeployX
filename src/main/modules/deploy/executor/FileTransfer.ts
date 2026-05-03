@@ -3,6 +3,7 @@ import { join, relative, sep } from 'node:path'
 import type { DeployScriptView } from '@common/entity/deploy/DeployScript'
 import type { HostCore } from '@common/entity/host/Host'
 import { Client as SftpClient, type ConnectConfig, type SFTPWrapper } from 'ssh2'
+import { logDebug, logError, logInfo } from '$/global/Logger'
 
 export interface FileTransferCallback {
   onFile?: (source: string, target: string) => void
@@ -21,10 +22,14 @@ export async function transferLocalFiles(
 
   const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
 
+  logInfo(`本地文件传输，源目录: ${workDir}, 目标目录: ${targetDir}, 文件数量: ${files.length}`)
+
   for (const file of files) {
     const sourcePath = join(workDir, file)
     const targetPath = join(targetDir, file)
     callback?.onFile?.(sourcePath, targetPath)
+
+    logDebug(`复制文件: ${sourcePath} -> ${targetPath}`)
 
     await fs.mkdir(join(targetDir, relative(workDir, file)), { recursive: true })
     await fs.copyFile(sourcePath, targetPath)
@@ -45,6 +50,8 @@ export async function transferRemoteFiles(
 
   const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
 
+  logInfo(`远程文件传输，主机: ${host.host}:${host.port}, 文件数量: ${files.length}`)
+
   const client = await connectSsh(host)
   try {
     const sftp = await getSftp(client)
@@ -57,6 +64,8 @@ export async function transferRemoteFiles(
         const targetPath = join(targetDir, file)
         callback?.onFile?.(sourcePath, targetPath)
 
+        logDebug(`上传文件: ${sourcePath} -> ${targetPath}`)
+
         // Ensure remote directory exists
         const remoteDir = targetPath.substring(0, targetPath.lastIndexOf('/'))
         if (remoteDir) {
@@ -65,8 +74,12 @@ export async function transferRemoteFiles(
 
         await new Promise<void>((resolve, reject) => {
           sftp.fastPut(sourcePath, targetPath, (err) => {
-            if (err) reject(err)
-            else resolve()
+            if (err) {
+              logError(`SFTP 上传失败: ${sourcePath} -> ${targetPath}, 错误: ${err.message}`)
+              reject(err)
+            } else {
+              resolve()
+            }
           })
         })
       }
@@ -154,6 +167,8 @@ function connectSsh(host: HostCore): Promise<SftpClient> {
   return new Promise((resolve, reject) => {
     const client = new SftpClient()
 
+    logDebug(`正在建立 SFTP 连接: ${host.host}:${host.port}`)
+
     const config: ConnectConfig = {
       host: host.host,
       port: host.port,
@@ -170,7 +185,10 @@ function connectSsh(host: HostCore): Promise<SftpClient> {
     }
 
     client.on('ready', () => resolve(client))
-    client.on('error', (err) => reject(err))
+    client.on('error', (err) => {
+      logError(`SFTP 连接失败: ${host.host}:${host.port}, 错误: ${err.message}`)
+      reject(err)
+    })
     client.connect(config)
   })
 }
@@ -178,8 +196,12 @@ function connectSsh(host: HostCore): Promise<SftpClient> {
 function getSftp(client: SftpClient): Promise<SFTPWrapper> {
   return new Promise((resolve, reject) => {
     client.sftp((err, sftp) => {
-      if (err) reject(err)
-      else resolve(sftp)
+      if (err) {
+        logError(`获取 SFTP 会话失败: ${err.message}`)
+        reject(err)
+      } else {
+        resolve(sftp)
+      }
     })
   })
 }

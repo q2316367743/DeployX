@@ -2,6 +2,7 @@ import type { DeployScriptView } from '@common/entity/deploy/DeployScript'
 import type { DeployStep, DeployStepType } from '@common/entity/deploy/DeployStep'
 import type { HostCore } from '@common/entity/host/Host'
 import type { DeployInvokeOptions } from '@common/params/DeployInvokeOptions'
+import { logInfo, logError, logDebug } from '$/global/Logger'
 import { DeployRecordDao, DeployStepDao, DeployLogDao } from './dao'
 import { setRunningProcesses } from './DeployStop'
 import {
@@ -23,6 +24,8 @@ export async function deployInvoke(options: DeployInvokeOptions): Promise<string
   const { script, host, version_id } = options
   const isRemote = script.script_type === 'remote'
 
+  logInfo(`开始部署，脚本: ${script.name}, 类型: ${script.script_type}, 版本: ${version_id}`)
+
   // 1. 创建执行记录
   const recordId = DeployRecordDao.create({
     project_id: script.project_id,
@@ -34,57 +37,56 @@ export async function deployInvoke(options: DeployInvokeOptions): Promise<string
     started_at: new Date().toISOString(),
     finished_at: ''
   })
+  ;(async () => {
+    // 2. 根据脚本类型创建执行步骤，并获取生成的 ID
+    const steps = buildSteps(script, recordId, isRemote)
+    const stepIds = DeployStepDao.createBatch(steps)
 
-  // 2. 根据脚本类型创建执行步骤，并获取生成的 ID
-  const steps = buildSteps(script, recordId, isRemote)
-  const stepIds = DeployStepDao.createBatch(steps)
+    logDebug(`创建部署步骤: ${steps.map((s) => s.step_name).join(', ')}`)
 
-  // 将 ID 绑定到步骤对象
-  const stepsWithId: Array<DeployStep> = steps.map((step, index) => ({
-    ...step,
-    id: stepIds[index],
-    created_at: Date.now(),
-    updated_at: Date.now()
-  }))
+    // 将 ID 绑定到步骤对象
+    const stepsWithId: Array<DeployStep> = steps.map((step, index) => ({
+      ...step,
+      id: stepIds[index],
+      created_at: Date.now(),
+      updated_at: Date.now()
+    }))
 
-  // 3. 开始执行步骤
-  const stopController = {
-    stopped: false,
-    stop: () => {
-      stopController.stopped = true
+    // 3. 开始执行步骤
+    const stopController = {
+      stopped: false,
+      stop: () => {
+        stopController.stopped = true
+      }
     }
-  }
-  runningProcesses.set(recordId, stopController)
-  setRunningProcesses(runningProcesses)
+    runningProcesses.set(recordId, stopController)
+    setRunningProcesses(runningProcesses)
 
-  try {
-    await executeSteps(script, host, recordId, stepsWithId, stopController)
+    try {
+      await executeSteps(script, host, recordId, stepsWithId, stopController)
 
-    if (!stopController.stopped) {
-      DeployRecordDao.updateStatus(recordId, 'success', '', new Date().toISOString())
-    } else {
-      DeployRecordDao.updateStatus(recordId, 'failed', '用户停止部署', new Date().toISOString())
+      if (!stopController.stopped) {
+        DeployRecordDao.updateStatus(recordId, 'success', '', new Date().toISOString())
+        logInfo(`部署成功完成, recordId: ${recordId}`)
+      } else {
+        DeployRecordDao.updateStatus(recordId, 'failed', '用户停止部署', new Date().toISOString())
+        logInfo(`部署被用户停止, recordId: ${recordId}`)
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error)
+      if (!stopController.stopped) {
+        DeployRecordDao.updateStatus(recordId, 'failed', errorMessage, new Date().toISOString())
+        logError(`部署失败, recordId: ${recordId}, 错误: ${errorMessage}`)
+      }
+    } finally {
+      // 确保所有缓冲的日志都已写入数据库
+      DeployLogDao.flushAll()
+      runningProcesses.delete(recordId)
     }
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    if (!stopController.stopped) {
-      DeployRecordDao.updateStatus(recordId, 'failed', errorMessage, new Date().toISOString())
-    }
-  } finally {
-    runningProcesses.delete(recordId)
-  }
+  })().then(() => logDebug(`部署任务已启动, recordId: ${recordId}`))
+    .catch((error) => logError(`部署任务启动失败, recordId: ${recordId}, 错误: ${error}`))
 
   return recordId
-}
-
-/**
- * 停止部署
- */
-export async function deployStop(recordId: string): Promise<void> {
-  const controller = runningProcesses.get(recordId)
-  if (controller) {
-    controller.stop()
-  }
 }
 
 // ==================== Internal Functions ====================
@@ -189,6 +191,7 @@ async function executeSteps(
   stopController: { stopped: boolean; stop: () => void }
 ): Promise<void> {
   for (const step of steps) {
+    logDebug(`开始执行步骤: ${step.step_name} (${step.step_type})`)
     if (stopController.stopped) {
       throw new Error('部署已被用户停止')
     }
@@ -206,6 +209,7 @@ async function executeSteps(
       }
 
       DeployStepDao.updateStatus(step.id, 'success', '', startedAt, new Date().toISOString())
+      logDebug(`步骤执行成功: ${step.step_name}`)
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error)
       DeployStepDao.updateStatus(

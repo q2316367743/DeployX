@@ -1,6 +1,7 @@
 import type { DeployScriptView } from '@common/entity/deploy/DeployScript'
 import type { HostCore } from '@common/entity/host/Host'
 import { Client as SshClient, type ConnectConfig } from 'ssh2'
+import { logDebug, logError, logInfo } from '$/global/Logger'
 
 export interface ExecuteCallback {
   onLog?: (stream: 'stdout' | 'stderr', content: string) => void
@@ -18,11 +19,16 @@ export async function executeRemoteCommands(
   const deployPath = script.deploy_path
   const commandLines = commands.split('\n').filter((cmd) => cmd.trim().length > 0)
 
+  logInfo(`远程执行，主机: ${host.host}:${host.port}, 部署路径: ${deployPath}`)
+
   const client = await connectSsh(host)
   try {
+    logDebug(`SSH 连接成功`)
     for (const commandLine of commandLines) {
+      logDebug(`执行远程命令: ${commandLine}`)
       const exitCode = await executeRemoteCommand(client, deployPath, commandLine, callback)
       if (exitCode !== 0) {
+        logError(`远程命令执行失败: ${commandLine}, 退出码: ${exitCode}`)
         return exitCode
       }
     }
@@ -35,6 +41,8 @@ export async function executeRemoteCommands(
 function connectSsh(host: HostCore): Promise<SshClient> {
   return new Promise((resolve, reject) => {
     const client = new SshClient()
+
+    logDebug(`正在连接远程主机: ${host.host}:${host.port}`)
 
     const config: ConnectConfig = {
       host: host.host,
@@ -52,7 +60,10 @@ function connectSsh(host: HostCore): Promise<SshClient> {
     }
 
     client.on('ready', () => resolve(client))
-    client.on('error', (err) => reject(err))
+    client.on('error', (err) => {
+      logError(`SSH 连接失败: ${host.host}:${host.port}, 错误: ${err.message}`)
+      reject(err)
+    })
     client.connect(config)
   })
 }
@@ -68,6 +79,7 @@ function executeRemoteCommand(
 
     client.exec(fullCommand, (err, stream) => {
       if (err) {
+        logError(`远程命令执行出错: ${command}, 错误: ${err.message}`)
         callback?.onLog?.('stderr', `SSH exec error: ${err.message}`)
         resolve(1)
         return
