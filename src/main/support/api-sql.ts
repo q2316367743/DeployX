@@ -2,6 +2,7 @@ import sqlite3 from 'better-sqlite3'
 import { ipcMain } from 'electron'
 import { DatabaseExecuteResult } from '@common/global'
 import { deployDatabase, mainDatabase } from '$/global/BeanFactory'
+import { logDebug } from '$/global/Logger'
 
 async function execute(
   database: sqlite3.Database,
@@ -12,14 +13,14 @@ async function execute(
     .split(';')
     .map((e) => e.trim())
     .filter((e) => !!e)
-  console.log('开始执行，发现语句：', statements.length)
+  logDebug('开始执行，发现语句：', statements.length)
   if (statements.length > 1) {
     for (const statement of statements) {
       database!.exec(statement)
     }
     return { rowsAffected: statements.length, lastInsertId: null }
   }
-  console.log(`开始执行，语句 ${statements[0]}, 条件: ${values ? JSON.stringify(values) : ''}`)
+  logDebug(`开始执行，语句 ${statements[0]}, 条件: ${values ? JSON.stringify(values) : ''}`)
 
   const update = database!.prepare(statements[0])
   const info = update.run(...values)

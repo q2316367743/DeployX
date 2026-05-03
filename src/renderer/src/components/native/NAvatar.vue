@@ -26,7 +26,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { useSnowflake } from '@/util'
+import { useSnowflake } from '@common/lib'
 import { APP_DATA_ASSET_DIR } from '@/global/Constants'
 
 const modelValue = defineModel({

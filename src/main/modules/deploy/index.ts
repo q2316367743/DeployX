@@ -1,2 +1,2 @@
-export * from './DeployInvoke'
-export * from './DeployStop'
+export { deployInvoke } from './DeployInvoke'
+export { deployStop } from './DeployStop'

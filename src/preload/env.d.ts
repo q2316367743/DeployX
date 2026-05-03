@@ -78,6 +78,7 @@ interface SqlAPI {
 interface DeployAPI {
   deploy: (props: DeployInvokeOptions) => Promise<string>
   stop: (recordId: string) => Promise<void>
+  compressTo: (path: string, mapper: Array<{ source: string; target: string }>) => Promise<void>
 }
 
 declare global {

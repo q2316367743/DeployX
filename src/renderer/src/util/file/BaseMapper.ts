@@ -1,7 +1,8 @@
 import { logDebug } from '@/lib/log'
-import { generatePlaceholders, useSnowflake } from '@/util'
+import { generatePlaceholders } from '@/util'
+import { useSnowflake } from '@common/lib'
 import { SqlBase } from '@/lib/sql'
-import { BaseEntity } from '@common/entity/BaseEntity'
+import { BaseEntity } from '@common/entity'
 
 export interface TableLike extends BaseEntity {}
 

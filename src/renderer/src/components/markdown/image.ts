@@ -1,6 +1,6 @@
 import { getExtname, joinPath } from '@/util/lang/FileUtil'
 import { APP_DATA_ASSET_DIR } from '@/global/Constants'
-import { useSnowflake } from '@/util'
+import { useSnowflake } from '@common/lib'
 import type { ReleaseAssetScope } from '@/pages/project/components/asset/types'
 
 interface ImageUploaderResult {

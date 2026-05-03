@@ -1,16 +1,15 @@
 import type { ReleaseDeploy, ReleaseVersion } from '@common/entity'
-import { MessageUtil } from '@/util'
+import { formatDatetime, MessageUtil } from '@/util'
 import {
   last2VersionByDeploy,
   listReleaseVersionBetween,
   type ReleaseInstanceVersion
 } from '@/service'
+import { CalendarIcon, UserIcon } from 'tdesign-icons-vue-next'
 import { Button, Card, DrawerPlugin, Tag } from 'tdesign-vue-next'
 import VersionLogInfo from '@/pages/project/components/VersionLogInfo.vue'
 import ReleaseAssetList from '@/pages/project/components/asset/list/ReleaseAssetList.vue'
 import VersionTitle from '@/pages/project/components/VersionTitle.vue'
-import { formatDatetime } from '@/util/lang/FormatUtil'
-import { CalendarIcon, UserIcon } from 'tdesign-icons-vue-next'
 import CredentialList from '@/pages/project/components/credential/list/CredentialList.vue'
 
 interface ReleaseDeployInfoProp {
@@ -39,7 +38,6 @@ export async function openReleaseDeployInfo(prop: ReleaseDeployInfoProp) {
   const logRef = ref()
 
   const copyAllLog = () => {
-    console.log(logRef.value)
     logRef.value?.copyAll()
   }
   DrawerPlugin({

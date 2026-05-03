@@ -5,6 +5,7 @@ import { MessageUtil, MessageBoxUtil } from '@/util'
 import Cxt from '@imengyu/vue3-context-menu'
 import { DeleteIcon, EditIcon } from 'tdesign-icons-vue-next'
 import { cloneDeep } from 'es-toolkit'
+import { isDark } from '@/global/Constants'
 
 export function openReleaseProjectDialog(onUpdate: () => void) {
   const data = ref<ReleaseProjectCore>({
@@ -79,6 +80,7 @@ export async function openReleaseProjectCxt(
   Cxt.showContextMenu({
     x: e.x,
     y: e.y,
+    theme: isDark.value ? 'mac dark' : 'mac',
     items: [
       {
         label: '编辑',

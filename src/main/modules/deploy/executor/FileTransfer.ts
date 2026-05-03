@@ -1,0 +1,218 @@
+import { promises as fs } from 'node:fs'
+import { join, relative, sep } from 'node:path'
+import type { DeployScriptView } from '@common/entity/deploy/DeployScript'
+import type { HostCore } from '@common/entity/host/Host'
+import { Client as SftpClient, type ConnectConfig, type SFTPWrapper } from 'ssh2'
+
+export interface FileTransferCallback {
+  onFile?: (source: string, target: string) => void
+}
+
+/**
+ * 本地文件传输 - 将文件从工作目录复制到目标目录
+ */
+export async function transferLocalFiles(
+  script: DeployScriptView,
+  callback?: FileTransferCallback
+): Promise<void> {
+  const workDir = script.local_work_dir
+  const targetDir = script.target_dir || workDir
+  const rules = normalizeRules(script.match_rules)
+
+  const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
+
+  for (const file of files) {
+    const sourcePath = join(workDir, file)
+    const targetPath = join(targetDir, file)
+    callback?.onFile?.(sourcePath, targetPath)
+
+    await fs.mkdir(join(targetDir, relative(workDir, file)), { recursive: true })
+    await fs.copyFile(sourcePath, targetPath)
+  }
+}
+
+/**
+ * 远程文件传输 - 通过 SFTP 将文件上传到远程服务器
+ */
+export async function transferRemoteFiles(
+  host: HostCore,
+  script: DeployScriptView,
+  callback?: FileTransferCallback
+): Promise<void> {
+  const workDir = script.local_work_dir
+  const targetDir = script.target_dir || script.deploy_path
+  const rules = normalizeRules(script.match_rules)
+
+  const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
+
+  const client = await connectSsh(host)
+  try {
+    const sftp = await getSftp(client)
+    try {
+      // Ensure target directory exists
+      await sftpMkdir(sftp, targetDir)
+
+      for (const file of files) {
+        const sourcePath = join(workDir, file)
+        const targetPath = join(targetDir, file)
+        callback?.onFile?.(sourcePath, targetPath)
+
+        // Ensure remote directory exists
+        const remoteDir = targetPath.substring(0, targetPath.lastIndexOf('/'))
+        if (remoteDir) {
+          await sftpMkdir(sftp, remoteDir)
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          sftp.fastPut(sourcePath, targetPath, (err) => {
+            if (err) reject(err)
+            else resolve()
+          })
+        })
+      }
+    } finally {
+      // SFTP session will be closed when the SSH client ends
+    }
+  } finally {
+    client.end()
+  }
+}
+
+// ==================== Helper Functions ====================
+
+function normalizeRules(input: string | string[]): string[] {
+  if (Array.isArray(input)) {
+    return input.map((r) => r.trim()).filter((r) => r.length > 0)
+  }
+  return input
+    .split('\n')
+    .map((r) => r.trim())
+    .filter((r) => r.length > 0)
+}
+
+async function collectFiles(
+  dir: string,
+  depth: 'shallow' | 'deep',
+  rules: string[],
+  matchMode: 'all' | 'include' | 'exclude'
+): Promise<string[]> {
+  const files: string[] = []
+
+  async function walk(currentDir: string): Promise<void> {
+    const entries = await fs.readdir(currentDir, { withFileTypes: true })
+
+    for (const entry of entries) {
+      const fullPath = join(currentDir, entry.name)
+      const relativePath = relative(dir, fullPath)
+
+      if (entry.isDirectory()) {
+        if (depth === 'deep') {
+          await walk(fullPath)
+        }
+      } else if (entry.isFile()) {
+        if (matchesRules(relativePath, rules, matchMode)) {
+          files.push(relativePath)
+        }
+      }
+    }
+  }
+
+  await walk(dir)
+  return files
+}
+
+function matchesRules(
+  filePath: string,
+  rules: string[],
+  matchMode: 'all' | 'include' | 'exclude'
+): boolean {
+  if (matchMode === 'all' || rules.length === 0) return true
+
+  const normalizedPath = filePath.split(sep).join('/')
+
+  for (const rule of rules) {
+    const matched = matchPattern(normalizedPath, rule)
+    if (matchMode === 'include' && matched) return true
+    if (matchMode === 'exclude' && matched) return false
+  }
+
+  return matchMode === 'exclude'
+}
+
+function matchPattern(filePath: string, pattern: string): boolean {
+  // Simple glob pattern matching
+  const regexPattern = pattern
+    .replace(/\*\*/g, '§§')
+    .replace(/\*/g, '[^/]*')
+    .replace(/\?/g, '[^/]')
+    .replace(/§§/g, '.*')
+  const regex = new RegExp(`^${regexPattern}$`)
+  return regex.test(filePath)
+}
+
+function connectSsh(host: HostCore): Promise<SftpClient> {
+  return new Promise((resolve, reject) => {
+    const client = new SftpClient()
+
+    const config: ConnectConfig = {
+      host: host.host,
+      port: host.port,
+      username: host.auth_user
+    }
+
+    if (host.auth_type === 'password') {
+      config.password = host.auth_password
+    } else if (host.auth_type === 'secret') {
+      config.privateKey = host.auth_secret
+      if (host.auth_password) {
+        config.passphrase = host.auth_password
+      }
+    }
+
+    client.on('ready', () => resolve(client))
+    client.on('error', (err) => reject(err))
+    client.connect(config)
+  })
+}
+
+function getSftp(client: SftpClient): Promise<SFTPWrapper> {
+  return new Promise((resolve, reject) => {
+    client.sftp((err, sftp) => {
+      if (err) reject(err)
+      else resolve(sftp)
+    })
+  })
+}
+
+async function sftpMkdir(sftp: SFTPWrapper, dir: string): Promise<void> {
+  // Check if directory exists
+  try {
+    await new Promise<void>((resolve, reject) => {
+      sftp.stat(dir, (err) => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+    return // Directory exists
+  } catch {
+    // Directory doesn't exist, create it
+  }
+
+  // Create directory recursively
+  const parts = dir.split('/').filter((p) => p.length > 0)
+  let currentPath = dir.startsWith('/') ? '/' : ''
+
+  for (const part of parts) {
+    currentPath = join(currentPath, part).split(sep).join('/')
+    try {
+      await new Promise<void>((resolve, reject) => {
+        sftp.mkdir(currentPath, (err) => {
+          if (err && err.message !== 'No such file') reject(err)
+          else resolve()
+        })
+      })
+    } catch {
+      // Directory might already exist
+    }
+  }
+}

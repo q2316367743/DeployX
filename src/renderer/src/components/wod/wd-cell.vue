@@ -1,5 +1,5 @@
 <template>
-  <component 
+  <component
     :is="isLink ? 'a' : 'div'"
     class="wd-cell"
     :class="{
@@ -10,7 +10,6 @@
       'wd-cell--required': required
     }"
     :href="isLink ? to : undefined"
-    @click="handleClick"
   >
     <div class="wd-cell__left" :style="{ width: titleWidth }">
       <div v-if="icon" class="wd-cell__icon">
@@ -35,7 +34,10 @@
       <slot></slot>
       <div v-if="isLink" class="wd-cell__arrow" :class="`wd-cell__arrow--${arrowDirection}`">
         <svg viewBox="0 0 1024 1024" width="16" height="16">
-          <path d="M340.864 149.312a30.592 30.592 0 0 0 0 42.752L652.736 512 340.864 831.872a30.592 30.592 0 0 0 0 42.752 29.12 29.12 0 0 0 41.728 0L714.24 534.336a32 32 0 0 0 0-44.672L382.592 149.376a29.12 29.12 0 0 0-41.728 0z" fill="currentColor"/>
+          <path
+            d="M340.864 149.312a30.592 30.592 0 0 0 0 42.752L652.736 512 340.864 831.872a30.592 30.592 0 0 0 0 42.752 29.12 29.12 0 0 0 41.728 0L714.24 534.336a32 32 0 0 0 0-44.672L382.592 149.376a29.12 29.12 0 0 0-41.728 0z"
+            fill="currentColor"
+          />
         </svg>
       </div>
     </div>
@@ -43,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import {HelpCircleFilledIcon} from "tdesign-icons-vue-next";
+import { HelpCircleFilledIcon } from 'tdesign-icons-vue-next'
 
 const props = defineProps({
   title: {
@@ -112,25 +114,11 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['click'])
-
-const router = useRouter()
 const groupBorder = inject('groupBorder', false)
 
 const showBorder = computed(() => {
   return props.border !== undefined ? props.border : groupBorder
 })
-
-const handleClick = (e: Event) => {
-  if (props.to) {
-    if (props.replace) {
-      router.replace(props.to)
-    } else {
-      router.push(props.to)
-    }
-  }
-  emit('click', e)
-}
 </script>
 
 <style scoped lang="less">

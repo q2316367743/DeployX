@@ -1,4 +1,3 @@
-import { compressTo } from '@/lib/invoke'
 import type { ReleaseAssetListItem } from '@/pages/project/components/asset/types'
 
 export async function compressList(filename: string, items: Array<ReleaseAssetListItem>) {
@@ -11,7 +10,7 @@ export async function compressList(filename: string, items: Array<ReleaseAssetLi
     defaultPath: `${filename}.zip`
   })
   if (!path) return Promise.reject(Error('取消保存位置选择'))
-  await compressTo(
+  await window.deployAPI.compressTo(
     path,
     items.map((item) => ({
       source: item.path,
@@ -47,6 +46,6 @@ export async function compressVersions(
     defaultPath: `${filename}.zip`
   })
   if (!path) return Promise.reject(Error('取消保存位置选择'))
-  await compressTo(path, list)
+  await window.deployAPI.compressTo(path, list)
   await window.shellAPI.showItemInFolder(path)
 }

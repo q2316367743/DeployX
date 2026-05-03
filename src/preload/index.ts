@@ -8,6 +8,7 @@ import clipboardAPI from './api/clipboard'
 import shellAPI from './api/shell'
 import { logAPI } from './api/log'
 import { sqlAPI } from './api/sql'
+import { deployAPI } from './api/deploy'
 
 const instance = axios.create({
   adapter: 'http'
@@ -24,6 +25,7 @@ if (process.contextIsolated) {
     contextBridge.exposeInMainWorld('shellAPI', shellAPI)
     contextBridge.exposeInMainWorld('logAPI', logAPI)
     contextBridge.exposeInMainWorld('sqlAPI', sqlAPI)
+    contextBridge.exposeInMainWorld('deployAPI', deployAPI)
   } catch (error) {
     console.error(error)
   }
@@ -37,4 +39,5 @@ if (process.contextIsolated) {
   window.shellAPI = shellAPI
   window.logAPI = logAPI
   window.sqlAPI = sqlAPI
+  window.deployAPI = deployAPI
 }
