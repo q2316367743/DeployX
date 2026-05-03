@@ -10,5 +10,6 @@ export async function deployRecordPage(
   return useLogSql()
     .query<DeployRecord>('deploy_record')
     .eq('script_id', scriptId)
+    .orderByDesc('created_at')
     .page(pageNum, pageSize)
 }

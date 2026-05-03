@@ -21,7 +21,6 @@ function buildDefault(data: Ref<HostCredentialCore>) {
   const handleLoadLocalSecret = async () => {
     const h = await window.pathAPI.homeDir()
     const path = `${h}/.ssh/id_rsa`
-    console.log(path)
     try {
       const fileExists = window.fsAPI.exists(path)
       if (!fileExists) {

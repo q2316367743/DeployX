@@ -141,7 +141,6 @@ export default {
         onClose() {
           res.destroy()
           onClose?.()
-          console.log('onClose')
           reject('cancel')
         }
       })
@@ -236,7 +235,11 @@ export default {
         default: () => (
           <div>
             {content && <div>{content}</div>}
-            <NFileSelect v-model={value.value} directory label={'选择文件夹'} />
+            <NFileSelect
+              v-model={value.value}
+              properties={['openDirectory']}
+              label={'选择文件夹'}
+            />
           </div>
         ),
         onConfirm: () => {

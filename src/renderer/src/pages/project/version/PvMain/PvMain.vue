@@ -22,7 +22,7 @@ import PvmLog from '@/pages/project/version/PvMain/components/PvmLog.vue'
 import PvmGeneral from '@/pages/project/version/PvMain/components/PvmGeneral.vue'
 import ReleaseAssetEdit from '@/pages/project/components/asset/edit/ReleaseAssetEdit.vue'
 
-const props = defineProps({
+defineProps({
   versionId: {
     type: String,
     required: true
@@ -34,10 +34,6 @@ const props = defineProps({
 })
 
 const active = ref('1')
-
-onMounted(() => {
-  console.log(props.versionId, Date.now().toString())
-})
 </script>
 <style scoped lang="less">
 .pv-main {

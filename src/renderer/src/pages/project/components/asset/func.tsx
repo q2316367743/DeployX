@@ -17,7 +17,6 @@ function parseAssetFilename(filename: string): ParseAssetFilenameResult {
   const typeStr = filename.substring(0, typeIndex)
   const name = filename.substring(typeIndex + 1)
   const type = typeStr === '1' ? 1 : typeStr === '2' ? 2 : 3
-  console.log(filename, name, type)
   return { name: name, type: type }
 }
 

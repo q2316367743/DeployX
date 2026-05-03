@@ -8,7 +8,6 @@ import type {
 import dayjs from 'dayjs'
 
 export async function addReleaseDeployService(prop: ReleaseDeployCore) {
-  console.log('Adding ReleaseDeployService', prop)
   await useSql()
     .mapper<ReleaseDeploy>('release_deploy')
     .insert({

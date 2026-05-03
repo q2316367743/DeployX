@@ -8,6 +8,7 @@ export interface ExecuteCallback {
 
 /**
  * 本地执行命令
+ * 所有命令在同一个 shell 进程中执行，共享环境变量和上下文
  */
 export async function executeLocalCommands(
   script: DeployScriptView,
@@ -20,44 +21,49 @@ export async function executeLocalCommands(
 
   const commandLines = commands.split('\n').filter((cmd) => cmd.trim().length > 0)
 
-  for (const commandLine of commandLines) {
-    logDebug(`执行本地命令: ${commandLine}`)
-    const exitCode = await executeCommand(workDir, commandLine, callback)
-    if (exitCode !== 0) {
-      logError(`本地命令执行失败: ${commandLine}, 退出码: ${exitCode}`)
-      return exitCode
-    }
-    logDebug(`本地命令执行成功: ${commandLine}, 退出码: ${exitCode}`)
+  if (commandLines.length === 0) {
+    return 0
   }
 
-  return 0
+  // 将所有命令合并为一个脚本，在同一个 shell 进程中执行
+  const scriptContent = commandLines.join('\n')
+  logDebug(`执行本地脚本，共 ${commandLines.length} 条命令`)
+
+  return executeInShell(workDir, scriptContent, callback)
 }
 
-function executeCommand(
+/**
+ * 在单个 shell 进程中执行脚本内容
+ */
+function executeInShell(
   workDir: string,
-  command: string,
+  scriptContent: string,
   callback?: ExecuteCallback
 ): Promise<number> {
   return new Promise((resolve) => {
-    const child = spawn(command, {
-      shell: true,
+    // 使用 bash -c 或 sh -c 在单个进程中执行所有命令
+    const shell = process.platform === 'win32' ? 'cmd.exe' : 'bash'
+    const shellArg = process.platform === 'win32' ? '/c' : '-c'
+
+    const child = spawn(shell, [shellArg, scriptContent], {
       cwd: workDir,
+      env: process.env,
       stdio: ['ignore', 'pipe', 'pipe']
     })
 
     child.stdout.on('data', (data) => {
-      callback?.onLog?.('stdout', data.toString())
-      console.log('stdout', data.toString())
+      const text = data.toString()
+      callback?.onLog?.('stdout', text)
     })
 
     child.stderr.on('data', (data) => {
-      callback?.onLog?.('stderr', data.toString())
-      console.log('stderr', data.toString())
+      const text = data.toString()
+      callback?.onLog?.('stderr', text)
     })
 
     child.on('error', (err) => {
-      logError(`本地命令执行出错: ${command}, 错误: ${err.message}`)
-      callback?.onLog?.('stderr', `Command error: ${err.message}`)
+      logError(`本地脚本执行出错: ${err.message}`)
+      callback?.onLog?.('stderr', `Script error: ${err.message}`)
       resolve(1)
     })
 

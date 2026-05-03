@@ -1,4 +1,5 @@
 import { MessagePlugin } from 'tdesign-vue-next'
+import { logError } from '@/lib/log'
 
 function render(message: string, e?: unknown) {
   if (e instanceof Error) {
@@ -27,7 +28,7 @@ function warning(message: string, e?: unknown): void {
     content: render(message, e),
     placement: 'bottom-right'
   })
-  console.error(message, e)
+  logError(message, e)
 }
 
 function error(message: string): void
@@ -39,7 +40,7 @@ function error(message: string, e?: unknown, callback?: () => void): void {
     content: render(message, e),
     placement: 'bottom-right'
   })
-  console.error(message, e)
+  logError(message, e)
   if (callback) {
     callback()
   }
