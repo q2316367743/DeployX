@@ -1,6 +1,5 @@
 import { ipcMain } from 'electron'
-import { deployInvoke } from '$/service/DeployInvoke'
-import { deployStop } from '$/service/DeployStop'
+import { deployInvoke, deployStop } from '$/modules/deploy'
 
 ipcMain.handle('/api/deploy/invoke', async (_e, options) => {
   return deployInvoke(options)

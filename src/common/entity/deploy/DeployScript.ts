@@ -23,7 +23,7 @@ export interface DeployScriptCore {
    */
   local_work_dir: string
   /**
-   * 本地命令
+   * 本地命令，多个命令用换行符分隔
    */
   local_commands: string
   /**
@@ -44,7 +44,7 @@ export interface DeployScriptCore {
   match_mode: DeployScriptMatchMode
 
   /**
-   * 匹配规则
+   * 匹配规则，多个规则用换行符分隔
    */
   match_rules: string
 
@@ -72,12 +72,12 @@ export interface DeployScriptCore {
   deploy_path: string
 
   /**
-   * 发行前执行
+   * 发行前执行，多个命令用换行符分隔
    */
   pre_deploy_commands: string
 
   /**
-   * 部署后执行
+   * 部署后执行，多个命令用换行符分隔
    */
   post_deploy_commands: string
 }
