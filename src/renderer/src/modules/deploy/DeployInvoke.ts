@@ -1,15 +1,8 @@
 import { openDeployStepListDrawer } from '@/pages/project/components/deploy/DeployStepListDrawer'
 import { getDeployScript, getHost, getHostCredential } from '@/service'
-import { buildHostCore, type DeployScriptView, type HostCore } from '@common/entity'
+import { buildHostCore } from '@common/entity'
+import { DeployInvokeOptions } from '@common/params'
 
-export interface DeployInvokeProp extends Record<string, unknown> {
-  // 执行的脚本
-  script: DeployScriptView
-  // 主机信息，只有脚本是远程脚本才有效
-  host: HostCore
-  // 此时的版本 ID
-  version_id: string
-}
 
 export async function deployInvoke(scriptId: string) {
   const script = await getDeployScript(scriptId)
@@ -36,13 +29,17 @@ export async function deployInvoke(scriptId: string) {
     }
   }
 
-  const props: DeployInvokeProp = {
+  const options: DeployInvokeOptions = {
     script,
     host,
     version_id: script.version_id
   }
 
-  const recordId = await window.deployAPI.deploy(props)
+  const recordId = await window.deployAPI.deploy(options)
   // 打开步骤对话框
   openDeployStepListDrawer(recordId)
+}
+
+export async function deployRecordStop(recordId: string): Promise<void> {
+  return window.deployAPI.stop(recordId)
 }

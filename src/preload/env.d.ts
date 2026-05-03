@@ -1,4 +1,4 @@
-import { OpenDialogSyncOptions, SaveDialogSyncOptions } from '@common/params'
+import { DeployInvokeOptions, OpenDialogSyncOptions, SaveDialogSyncOptions } from '@common/params'
 import { AxiosInstance } from 'axios'
 import { DirEntry } from '~/api/fs'
 import { DatabaseExecuteResult } from '@common/global'
@@ -76,7 +76,7 @@ interface SqlAPI {
 }
 
 interface DeployAPI {
-  deploy: (props: DeployInvokeProp) => Promise<string>
+  deploy: (props: DeployInvokeOptions) => Promise<string>
   stop: (recordId: string) => Promise<void>
 }
 

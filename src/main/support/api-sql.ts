@@ -6,7 +6,6 @@ import { APP_ID, DatabaseExecuteResult } from '@common/global'
 const main = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'main.sqlite'))
 const deploy = new sqlite3(join(app.getPath('appData'), APP_ID, 'db', 'log.sqlite'))
 
-
 async function execute(
   database: sqlite3.Database,
   query: string,
