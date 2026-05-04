@@ -6,5 +6,5 @@ export interface DeployInvokeOptions extends Record<string, unknown> {
   // 主机信息，只有脚本是远程脚本才有效
   host: HostCore
   // 部署 ID
-  deploy_id?: string
+  deploy_id: string
 }

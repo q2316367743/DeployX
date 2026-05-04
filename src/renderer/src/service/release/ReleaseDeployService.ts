@@ -1,7 +1,8 @@
 import { useSql } from '@/lib/sql'
-import type {
+import {
   ReleaseDeploy,
   ReleaseDeployCore,
+  ReleaseDeployUpdate,
   ReleaseInstance,
   ReleaseVersion
 } from '@common/entity'
@@ -20,6 +21,15 @@ export async function addReleaseDeployService(prop: ReleaseDeployCore) {
   await useSql().mapper<ReleaseInstance>('release_instance').updateById(prop.instance_id, {
     current_version_id: prop.version_id
   })
+}
+
+export async function updateReleaseDeployService(id: string, data: ReleaseDeployUpdate) {
+  await useSql()
+    .mapper<ReleaseDeploy>('release_deploy')
+    .updateById(id, {
+      ...data,
+      updated_at: Date.now()
+    })
 }
 
 /**

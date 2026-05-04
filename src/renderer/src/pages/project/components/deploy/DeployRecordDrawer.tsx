@@ -18,7 +18,7 @@ const statusThemeMap: Record<string, 'default' | 'success' | 'warning' | 'danger
   failed: 'danger'
 }
 
-export const openDeployRecordDrawer = (scriptId: string) => {
+export const openDeployRecordDrawer = (scriptId: string, deployId?: string) => {
   const pageNum = ref(1)
   const pageSize = ref(10)
   const loading = ref(false)
@@ -29,7 +29,7 @@ export const openDeployRecordDrawer = (scriptId: string) => {
     if (loading.value) return
     loading.value = true
     try {
-      const res = await deployRecordPage(pageNum.value, pageSize.value, scriptId)
+      const res = await deployRecordPage(pageNum.value, pageSize.value, scriptId, deployId)
       list.value = res.records
       total.value = res.total
     } catch (e) {

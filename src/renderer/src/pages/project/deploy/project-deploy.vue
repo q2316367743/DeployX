@@ -84,6 +84,7 @@
                     v-if="instance.version_id === version.id"
                     class="cell-content cell-current"
                     @click="openReleaseDeployInfoWrap(instance, version)"
+                    @contextmenu="openReleaseDeployCxtWrap($event, instance, version)"
                   >
                     {{ version.version }}
                   </div>
@@ -125,7 +126,7 @@ import type { ReleaseVersion, ReleaseDeploy } from '@common/entity'
 import { openReleaseInstanceInfo } from './func/ReleaseInstanceInfo'
 import { openReleaseVersionInfo } from './func/ReleaseVersionInfo'
 import { openReleaseDeployInfo } from './func/ReleaseDeployInfo'
-import { openReleaseDeployAdd } from './func/ReleaseDeployEdit'
+import { openReleaseDeployAdd, openReleaseDeployCxt } from './func/ReleaseDeployEdit'
 import {
   groupReleaseInstanceVersion,
   listReleaseDeployService,
@@ -185,6 +186,18 @@ const openReleaseDeployInfoWrap = (instance: ReleaseInstanceVersion, version: Re
     return
   }
   openReleaseDeployInfo({ deploy, instance, version })
+}
+const openReleaseDeployCxtWrap = (
+  e: MouseEvent,
+  instance: ReleaseInstanceVersion,
+  version: ReleaseVersion
+) => {
+  const deploy = deployMap.value.get(`${instance.instance_id}-${version.id}`)
+  if (!deploy) {
+    MessageUtil.error('系统异常，部署数据未找到')
+    return
+  }
+  openReleaseDeployCxt(e, deploy)
 }
 
 onMounted(async () => {

@@ -1,19 +1,18 @@
-import dayjs from "dayjs";
+import dayjs from 'dayjs'
 
 /**
  * 格式化日期
  * @param date 日期对象
  */
 export function formatDate(date: Date | string | number) {
-  return dayjs(date).format("YYYY-MM-DD");
+  return dayjs(date).format('YYYY-MM-DD')
 }
 
 /**
  * 格式化日期时间
- * @param date
  */
-export function formatDatetime(date: Date | string | number) {
-  return dayjs(date).format( 'YYYY-MM-DD HH:mm');
+export function formatDatetime(date: Date | string | number, second = false) {
+  return dayjs(date).format(second ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm')
 }
 
 /**
@@ -23,15 +22,14 @@ export function formatDatetime(date: Date | string | number) {
 export function formatDuration(duration: number) {
   // 几秒钟
   if (duration < 60_000) {
-    return `${Math.floor(duration / 1000)}秒`;
+    return `${Math.floor(duration / 1000)}秒`
   } else if (duration < 3600_000) {
-    return `${Math.floor(duration / 60_000)}分钟${Math.floor(duration / 1000) % 60}秒`;
+    return `${Math.floor(duration / 60_000)}分钟${Math.floor(duration / 1000) % 60}秒`
   } else if (duration < 86400_000) {
-    return `${Math.floor(duration / 3600_000)}小时 ${Math.floor(duration / 60_000) % 60}分钟 ${Math.floor(duration / 1000) % 60}秒`;
+    return `${Math.floor(duration / 3600_000)}小时 ${Math.floor(duration / 60_000) % 60}分钟 ${Math.floor(duration / 1000) % 60}秒`
   }
-  return `${Math.floor(duration / 86400_000)}天 ${Math.floor(duration / 3600_000) % 24}小时 ${Math.floor(duration / 60_000) % 60}分钟 ${Math.floor(duration / 1000) % 60}秒`;
+  return `${Math.floor(duration / 86400_000)}天 ${Math.floor(duration / 3600_000) % 24}小时 ${Math.floor(duration / 60_000) % 60}分钟 ${Math.floor(duration / 1000) % 60}秒`
 }
-
 
 /**
  * 获取时间间隔文本
@@ -41,33 +39,33 @@ export function formatDuration(duration: number) {
 export function getTimeSinceLastInteraction(last_interaction: number): string {
   // If no previous interaction recorded, return a placeholder indicating no recent interaction
   if (!last_interaction || last_interaction <= 0) {
-    return '很久以前';
+    return '很久以前'
   }
 
-  const now = Date.now();
-  let deltaMs = now - last_interaction;
-  if (deltaMs < 0) deltaMs = 0;
+  const now = Date.now()
+  let deltaMs = now - last_interaction
+  if (deltaMs < 0) deltaMs = 0
 
-  const s = Math.floor(deltaMs / 1000);
-  if (s < 60) return '刚刚';
+  const s = Math.floor(deltaMs / 1000)
+  if (s < 60) return '刚刚'
 
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}分钟前`;
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}分钟前`
 
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}小时前`;
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}小时前`
 
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d}天前`;
+  const d = Math.floor(h / 24)
+  if (d < 7) return `${d}天前`
 
-  const w = Math.floor(d / 7);
-  if (w < 5) return `${w}周前`;
+  const w = Math.floor(d / 7)
+  if (w < 5) return `${w}周前`
 
-  const mon = Math.floor(d / 30);
-  if (mon < 12) return `${mon}月前`;
+  const mon = Math.floor(d / 30)
+  if (mon < 12) return `${mon}月前`
 
-  const y = Math.floor(d / 365);
-  return `${y}年前`;
+  const y = Math.floor(d / 365)
+  return `${y}年前`
 }
 
 /**
@@ -78,17 +76,17 @@ export function getTimeSinceLastInteraction(last_interaction: number): string {
  * @param timestamp
  */
 export function prettyMessageDate(timestamp: string | number | Date) {
-  const date = dayjs(timestamp);
-  const now = dayjs();
-  const isToday = date.isSame(now, 'day');
+  const date = dayjs(timestamp)
+  const now = dayjs()
+  const isToday = date.isSame(now, 'day')
   if (isToday) {
-    return date.format('HH:mm');
+    return date.format('HH:mm')
   }
-  const isThisYear = date.isSame(now, 'year');
+  const isThisYear = date.isSame(now, 'year')
   if (isThisYear) {
-    return date.format('MM-DD HH:mm');
+    return date.format('MM-DD HH:mm')
   }
-  return date.format('YYYY-MM-DD HH:mm');
+  return date.format('YYYY-MM-DD HH:mm')
 }
 
 /**
@@ -97,20 +95,20 @@ export function prettyMessageDate(timestamp: string | number | Date) {
  * @param {number} value 需要美化的值
  */
 export function prettyDataUnit(value: number) {
-  const gb = 1024 * 1024 * 1024.0;
+  const gb = 1024 * 1024 * 1024.0
   if (value > gb) {
-    const temp = value / gb;
-    return temp.toFixed(2) + "GB";
+    const temp = value / gb
+    return temp.toFixed(2) + 'GB'
   }
-  const mb = 1024 * 1024.0;
+  const mb = 1024 * 1024.0
   if (value > mb) {
-    const temp = value / mb;
-    return temp.toFixed(2) + "MB";
+    const temp = value / mb
+    return temp.toFixed(2) + 'MB'
   }
-  const b = 1024.0;
+  const b = 1024.0
   if (value > b) {
-    const temp = value / b;
-    return temp.toFixed(2) + "KB";
+    const temp = value / b
+    return temp.toFixed(2) + 'KB'
   }
-  return value + "B";
+  return value + 'B'
 }

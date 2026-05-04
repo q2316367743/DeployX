@@ -17,7 +17,7 @@ export interface ReleaseDeployBase {
   instance_id: string
 }
 
-export interface ReleaseDeployCore extends ReleaseDeployBase {
+export interface ReleaseDeployUpdate {
   /**
    * 部署时间
    */
@@ -28,5 +28,7 @@ export interface ReleaseDeployCore extends ReleaseDeployBase {
    */
   deploy_user: string
 }
+
+export interface ReleaseDeployCore extends ReleaseDeployBase, ReleaseDeployUpdate {}
 
 export interface ReleaseDeploy extends BaseEntity, ReleaseDeployCore {}

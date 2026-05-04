@@ -153,7 +153,7 @@ export const openDeployStepListDrawer = (recordId: string) => {
       colKey: 'created_at',
       title: '时间',
       width: 180,
-      cell: (_h, { row }) => <span>{formatDatetime(row.created_at)}</span>
+      cell: (_h, { row }) => <span>{formatDatetime(row.created_at, true)}</span>
     }
   ]
 
@@ -188,11 +188,12 @@ export const openDeployStepListDrawer = (recordId: string) => {
                     {statusLabel[step.status]}
                   </Tag>
                 ),
-                content: step.started_at ? (
-                  <div style="font-size: 12px; color: #999;">
-                    {step.started_at} {step.finished_at ? `→ ${step.finished_at}` : ''}
-                  </div>
-                ) : undefined
+                content: () =>
+                  step.started_at ? (
+                    <div style="font-size: 12px; color: #999;">
+                      {step.started_at} {step.finished_at ? `→ ${step.finished_at}` : ''}
+                    </div>
+                  ) : undefined
               }) as TdStepItemProps
           )}
           v-model={currentStepId.value}
@@ -202,7 +203,7 @@ export const openDeployStepListDrawer = (recordId: string) => {
 
         {/* 当前步骤详情 */}
         {currentStep.value && (
-          <Descriptions bordered column={3} style="margin-bottom: 16px;">
+          <Descriptions bordered column={2} style="margin-bottom: 16px;">
             {[
               {
                 label: '步骤名称',
@@ -223,8 +224,18 @@ export const openDeployStepListDrawer = (recordId: string) => {
                   </Tag>
                 )
               },
-              { label: '开始时间', content: currentStep.value.started_at || '-' },
-              { label: '结束时间', content: currentStep.value.finished_at || '-' },
+              {
+                label: '开始时间',
+                content: currentStep.value.started_at
+                  ? formatDatetime(currentStep.value.started_at)
+                  : '-'
+              },
+              {
+                label: '结束时间',
+                content: currentStep.value.finished_at
+                  ? formatDatetime(currentStep.value.finished_at)
+                  : '-'
+              },
               ...(currentStep.value.error
                 ? [{ label: '错误信息', content: currentStep.value.error }]
                 : [])

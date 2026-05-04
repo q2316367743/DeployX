@@ -31,7 +31,7 @@ export async function deployInvoke(scriptId: string, deployId?: string) {
   const options: DeployInvokeOptions = {
     script,
     host,
-    deploy_id: deployId
+    deploy_id: deployId || ''
   }
 
   const recordId = await window.deployAPI.deploy(options)
