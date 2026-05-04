@@ -21,16 +21,18 @@ const runningProcesses = new Map<string, { stop: () => void }>()
  * @return 生成的 recordId
  */
 export async function deployInvoke(options: DeployInvokeOptions): Promise<string> {
-  const { script, host, version_id } = options
+  const { script, host, deploy_id } = options
   const isRemote = script.script_type === 'remote'
 
-  logInfo(`开始部署，脚本: ${script.name}, 类型: ${script.script_type}, 版本: ${version_id}`)
+  logInfo(
+    `开始部署，脚本: ${script.name}, 类型: ${script.script_type}, 部署节点: ${deploy_id || '无'}`
+  )
 
   // 1. 创建执行记录
   const recordId = DeployRecordDao.create({
     project_id: script.project_id,
     instance_id: script.instance_id,
-    deploy_id: version_id,
+    deploy_id: deploy_id || '',
     script_id: script.id,
     status: 'running',
     error_summary: '',
@@ -83,7 +85,8 @@ export async function deployInvoke(options: DeployInvokeOptions): Promise<string
       DeployLogDao.flushAll()
       runningProcesses.delete(recordId)
     }
-  })().then(() => logDebug(`部署任务已启动, recordId: ${recordId}`))
+  })()
+    .then(() => logDebug(`部署任务已启动, recordId: ${recordId}`))
     .catch((error) => logError(`部署任务启动失败, recordId: ${recordId}, 错误: ${error}`))
 
   return recordId

@@ -3,8 +3,7 @@ import { getDeployScript, getHost, getHostCredential } from '@/service'
 import { buildHostCore } from '@common/entity'
 import { DeployInvokeOptions } from '@common/params'
 
-
-export async function deployInvoke(scriptId: string) {
+export async function deployInvoke(scriptId: string, deployId?: string) {
   const script = await getDeployScript(scriptId)
   if (!script) {
     return Promise.reject('无法找到部署脚本')
@@ -32,7 +31,7 @@ export async function deployInvoke(scriptId: string) {
   const options: DeployInvokeOptions = {
     script,
     host,
-    version_id: script.version_id
+    deploy_id: deployId
   }
 
   const recordId = await window.deployAPI.deploy(options)

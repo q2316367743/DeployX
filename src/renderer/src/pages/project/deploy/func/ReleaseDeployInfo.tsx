@@ -1,7 +1,8 @@
-import type { ReleaseDeploy, ReleaseVersion } from '@common/entity'
+import type { DeployScriptList, ReleaseDeploy, ReleaseVersion } from '@common/entity'
 import { formatDatetime, MessageUtil } from '@/util'
 import {
   last2VersionByDeploy,
+  listDeployScript,
   listReleaseVersionBetween,
   type ReleaseInstanceVersion
 } from '@/service'
@@ -9,8 +10,9 @@ import { CalendarIcon, UserIcon } from 'tdesign-icons-vue-next'
 import { Button, Card, DrawerPlugin, Tag } from 'tdesign-vue-next'
 import VersionLogInfo from '@/pages/project/components/VersionLogInfo.vue'
 import ReleaseAssetList from '@/pages/project/components/asset/list/ReleaseAssetList.vue'
-import VersionTitle from '@/pages/project/components/VersionTitle.vue'
 import CredentialList from '@/pages/project/components/credential/list/CredentialList.vue'
+import ReleaseAssetMultiVersion from '@/pages/project/components/asset/milti-version/ReleaseAssetMultiVersion.vue'
+import DeployScriptItem from '@/pages/project/components/deploy/DeployScriptItem.vue'
 
 interface ReleaseDeployInfoProp {
   deploy: ReleaseDeploy
@@ -36,6 +38,15 @@ export async function openReleaseDeployInfo(prop: ReleaseDeployInfoProp) {
   //
   const versionIds = versions.map((v) => v.id)
   const logRef = ref()
+
+  const scripts = ref(new Array<DeployScriptList>())
+
+  const loadScript = () =>
+    listDeployScript(deploy.project_id, deploy.instance_id).then((res) => {
+      scripts.value = res
+    })
+
+  loadScript()
 
   const copyAllLog = () => {
     logRef.value?.copyAll()
@@ -80,6 +91,15 @@ export async function openReleaseDeployInfo(prop: ReleaseDeployInfoProp) {
         </div>
 
         <div class="deploy-body">
+          {scripts.value.length > 0 && (
+            <Card title="部署列表" bordered shadow>
+              <DeployScriptItem
+                scripts={scripts.value}
+                deployId={deploy.id}
+                onReload={() => loadScript()}
+              />
+            </Card>
+          )}
           <Card title="📝 更新日志" bordered shadow>
             {{
               actions: () => (
@@ -91,37 +111,19 @@ export async function openReleaseDeployInfo(prop: ReleaseDeployInfoProp) {
             }}
           </Card>
 
-          <Card title="📦 更新物料" bordered shadow>
-            <div class="release-asset-multi">
-              {versions.map((version) => (
-                <div class="version-item">
-                  <ReleaseAssetList
-                    scope="version"
-                    scopeId={version.id}
-                    projectId={version.project_id}
-                    showEmpty={false}
-                  >
-                    {{
-                      title: () => (
-                        <VersionTitle
-                          version={version}
-                          style={{ marginBottom: '8px', marginLeft: '16px', marginTop: '4px' }}
-                        />
-                      )
-                    }}
-                  </ReleaseAssetList>
-                </div>
-              ))}
-            </div>
-          </Card>
+          <ReleaseAssetMultiVersion
+            versions={versions}
+            title={'📦 更新物料'}
+            filename={`版本${minVersion?.version || '初始'}到${maxVersion?.version}更新物料`}
+          />
 
-          <Card title="🖥️ 实例物料" bordered shadow>
-            <ReleaseAssetList
-              scope="instance"
-              scopeId={instance.instance_id}
-              projectId={deploy.project_id}
-            />
-          </Card>
+          <ReleaseAssetList
+            scope="instance"
+            title={'🖥️ 实例物料'}
+            scopeId={instance.instance_id}
+            projectId={deploy.project_id}
+            filename={instance.instance_name}
+          />
 
           <Card title="🔑 实例凭证" bordered shadow>
             <CredentialList instanceId={instance.instance_id} projectId={deploy.project_id} />

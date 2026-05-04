@@ -1,17 +1,27 @@
 import {
   getReleaseInstanceService,
+  listDeployScript,
   listReleaseVersionByInstanceId,
   type ReleaseVersionDeploy
 } from '@/service'
-import type { ReleaseInstance } from '@common/entity'
+import type { DeployScriptList, ReleaseInstance } from '@common/entity'
 import { MessageUtil } from '@/util'
 import { Card, DrawerPlugin } from 'tdesign-vue-next'
 import ReleaseAssetList from '@/pages/project/components/asset/list/ReleaseAssetList.vue'
 import CredentialList from '@/pages/project/components/credential/list/CredentialList.vue'
+import DeployScriptItem from '@/pages/project/components/deploy/DeployScriptItem.vue'
 
 export async function openReleaseInstanceInfo(projectId: string, instanceId: string) {
   const instance = ref<ReleaseInstance | null>()
   const versions = ref<Array<ReleaseVersionDeploy>>([])
+  const scripts = ref(new Array<DeployScriptList>())
+
+  const loadData = () =>
+    listDeployScript(projectId, instanceId).then((res) => {
+      scripts.value = res
+    })
+
+  loadData()
 
   getReleaseInstanceService(instanceId, projectId)
     .then((res) => (instance.value = res))
@@ -45,7 +55,11 @@ export async function openReleaseInstanceInfo(projectId: string, instanceId: str
             </div>
           </div>
         </Card>
-
+        {scripts.value.length > 0 && (
+          <Card title="部署列表" bordered shadow>
+            <DeployScriptItem scripts={scripts.value} onReload={loadData} />
+          </Card>
+        )}
         <Card title={'部署历史'} size={'small'}>
           <div class="version-history">
             {versions.value.length === 0 ? (
@@ -67,7 +81,6 @@ export async function openReleaseInstanceInfo(projectId: string, instanceId: str
             )}
           </div>
         </Card>
-
         <ReleaseAssetList
           projectId={projectId}
           scope={'instance'}

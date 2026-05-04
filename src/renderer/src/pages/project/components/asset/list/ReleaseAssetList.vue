@@ -1,14 +1,20 @@
 <template>
-  <t-card size="small" title="附件列表">
+  <t-card size="small" :title="title">
     <template #actions>
-      <t-button variant="outline" size="small" :loading="compressing" @click="handleCompress">
+      <t-button
+        variant="outline"
+        size="small"
+        :loading="compressing"
+        :disabled="compressDisable"
+        @click="handleCompress"
+      >
         {{ compressing ? '压缩中...' : '下载附件' }}
       </t-button>
     </template>
     <div class="release-asset-list">
       <t-loading :loading="loading">
         <div v-if="items.length === 0 && showEmpty" class="empty-state">
-          <t-icon name="file" size="48px" />
+          <file-icon size="48px" />
           <p>暂无附件</p>
         </div>
         <div v-else class="file-list">
@@ -66,12 +72,20 @@ const props = defineProps({
   filename: {
     type: String,
     default: () => `${Date.now()}`
+  },
+  title: {
+    type: String,
+    default: '附件列表'
   }
 })
 
 const items = ref<Array<ReleaseAssetListItem>>([])
 const loading = ref(false)
 const compressing = ref(false)
+
+const compressDisable = computed(() => {
+  return items.value.length === 0
+})
 
 const loadAssets = async () => {
   loading.value = true
@@ -109,4 +123,5 @@ onMounted(() => {
 
 <style scoped lang="less">
 @import 'ReleaseAssetList.less';
+@import 'ReleaseAssetFileList.less';
 </style>
