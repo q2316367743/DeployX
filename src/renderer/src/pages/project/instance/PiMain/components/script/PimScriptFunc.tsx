@@ -254,8 +254,9 @@ export function addScript(projectId: string, instanceId: string, onUpdate: () =>
   })
 
   const dp = DrawerPlugin({
-    header: '新增脚本',
+    header: false,
     size: '700px',
+    confirmBtn: '新增',
     default: buildDefault(data, hosts),
     closeOnEscKeydown: false,
     drawerClassName: 'pim-script-drawer',
@@ -284,8 +285,9 @@ export async function updateScript(old: DeployScriptList, onUpdate: () => void) 
   })
 
   const dp = DrawerPlugin({
-    header: '修改脚本',
+    header: false,
     size: '700px',
+    confirmBtn: '修改',
     default: buildDefault(data, hosts),
     closeOnEscKeydown: false,
     drawerClassName: 'pim-script-drawer',

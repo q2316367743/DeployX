@@ -1,6 +1,6 @@
 import { type DeployRecord, DeployRecordStatusMap } from '@common/entity'
 import { openDeployStepListDrawer } from './DeployStepListDrawer'
-import { MessageUtil } from '@/util'
+import { formatDatetime, MessageUtil } from '@/util'
 import {
   Pagination,
   Table,
@@ -50,8 +50,18 @@ export const openDeployRecordDrawer = (scriptId: string) => {
         </Tag>
       )
     },
-    { colKey: 'started_at', title: '开始时间', width: 180 },
-    { colKey: 'finished_at', title: '结束时间', width: 180 },
+    {
+      colKey: 'started_at',
+      title: '开始时间',
+      width: 180,
+      cell: (_h, { row }) => <span>{formatDatetime(row.started_at)}</span>
+    },
+    {
+      colKey: 'finished_at',
+      title: '结束时间',
+      width: 180,
+      cell: (_h, { row }) => <span>{formatDatetime(row.finished_at)}</span>
+    },
     { colKey: 'error_summary', title: '错误摘要', ellipsis: true, minWidth: 150 },
     {
       colKey: 'action',

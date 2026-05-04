@@ -15,8 +15,11 @@ export const ReleaseAssetListItemTypeLabel: Record<ReleaseAssetListItemType, str
 export type ReleaseAssetScope = 'version' | 'instance'
 
 export interface ReleaseAssetListItem {
+  // 文件名
   filename: string
+  // 路径
   path: string
+  // 文件夹
   folder: string
 
   file_type: ReleaseAssetListItemType

@@ -1,5 +1,6 @@
 import { DeployInvokeOptions } from '@common/params'
 import { ipcRenderer } from 'electron'
+import { CompressOptions } from '@common/params'
 
 export const deployAPI = {
   deploy: (props: DeployInvokeOptions): Promise<string> => {
@@ -8,7 +9,7 @@ export const deployAPI = {
   stop: (recordId: string): Promise<void> => {
     return ipcRenderer.invoke('/api/deploy/stop', recordId)
   },
-  compressTo: (path: string, mapper: Array<{ source: string; target: string }>): Promise<void> => {
-    return ipcRenderer.invoke('/api/deploy/compressTo', path, mapper)
+  compressTo: (options: CompressOptions): Promise<void> => {
+    return ipcRenderer.invoke('/api/deploy/compressTo', options)
   }
 }

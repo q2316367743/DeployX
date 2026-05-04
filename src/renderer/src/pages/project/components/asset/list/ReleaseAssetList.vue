@@ -1,31 +1,37 @@
 <template>
-  <div class="release-asset-list">
-    <slot v-if="items.length > 0" name="title" />
-    <t-loading :loading="loading">
-      <div v-if="items.length === 0 && showEmpty" class="empty-state">
-        <t-icon name="file" size="48px" />
-        <p>暂无附件</p>
-      </div>
-      <div v-else class="file-list">
-        <div
-          v-for="item in items"
-          :key="item.path"
-          class="file-item"
-          @click="handleFileClick(item)"
-        >
-          <div class="file-icon">
-            <file-word-icon v-if="item.file_type === 1" />
-            <file-code-icon v-else-if="item.file_type === 2" />
-            <file-icon v-else />
-          </div>
-          <div class="file-name">{{ item.filename }}</div>
-          <t-tag variant="outline" theme="primary" size="small" class="file-meta">
-            {{ ReleaseAssetListItemTypeLabel[item.file_type] || '未知类型' }}
-          </t-tag>
+  <t-card size="small" title="附件列表">
+    <template #actions>
+      <t-button variant="outline" size="small" :loading="compressing" @click="handleCompress">
+        {{ compressing ? '压缩中...' : '下载附件' }}
+      </t-button>
+    </template>
+    <div class="release-asset-list">
+      <t-loading :loading="loading">
+        <div v-if="items.length === 0 && showEmpty" class="empty-state">
+          <t-icon name="file" size="48px" />
+          <p>暂无附件</p>
         </div>
-      </div>
-    </t-loading>
-  </div>
+        <div v-else class="file-list">
+          <div
+            v-for="item in items"
+            :key="item.path"
+            class="file-item"
+            @click="handleFileClick(item)"
+          >
+            <div class="file-icon">
+              <file-word-icon v-if="item.file_type === 1" />
+              <file-code-icon v-else-if="item.file_type === 2" />
+              <file-icon v-else />
+            </div>
+            <div class="file-name">{{ item.filename }}</div>
+            <t-tag variant="outline" theme="primary" size="small" class="file-meta">
+              {{ ReleaseAssetListItemTypeLabel[item.file_type] || '未知类型' }}
+            </t-tag>
+          </div>
+        </div>
+      </t-loading>
+    </div>
+  </t-card>
 </template>
 
 <script lang="ts" setup>
@@ -56,11 +62,16 @@ const props = defineProps({
   showEmpty: {
     type: Boolean,
     default: true
+  },
+  filename: {
+    type: String,
+    default: () => `${Date.now()}`
   }
 })
 
 const items = ref<Array<ReleaseAssetListItem>>([])
 const loading = ref(false)
+const compressing = ref(false)
 
 const loadAssets = async () => {
   loading.value = true
@@ -82,17 +93,17 @@ const handleFileClick = async (asset: ReleaseAssetListItem) => {
   openAssertContentDialog(asset)
 }
 
+const handleCompress = () => {
+  if (compressing.value) return
+  compressList(props.filename, items.value)
+    .then(() => MessageUtil.success('下载完成'))
+    .catch((e) => MessageUtil.error('无法下载', e))
+    .finally(() => {
+      compressing.value = false
+    })
+}
 onMounted(() => {
   loadAssets()
-})
-
-defineExpose({
-  compress: (filename: string) => {
-    compressList(filename, items.value).catch((e) => MessageUtil.error('无法下载', e))
-  },
-  getItems: () => {
-    return items.value
-  }
 })
 </script>
 

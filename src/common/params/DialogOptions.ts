@@ -20,22 +20,23 @@ export interface SaveDialogSyncOptions {
   securityScopedBookmarks?: boolean
 }
 
+export type OpenDialogProperty =
+  | 'openFile'
+  | 'openDirectory'
+  | 'multiSelections'
+  | 'showHiddenFiles'
+  | 'createDirectory'
+  | 'promptToCreate'
+  | 'noResolveAliases'
+  | 'treatPackageAsDirectory'
+  | 'dontAddToRecent'
+
 export interface OpenDialogSyncOptions {
   title?: string
   defaultPath?: string
   buttonLabel?: string
   filters?: FileFilter[]
-  properties?: Array<
-    | 'openFile'
-    | 'openDirectory'
-    | 'multiSelections'
-    | 'showHiddenFiles'
-    | 'createDirectory'
-    | 'promptToCreate'
-    | 'noResolveAliases'
-    | 'treatPackageAsDirectory'
-    | 'dontAddToRecent'
-  >
+  properties?: Array<OpenDialogProperty>
   message?: string
   securityScopedBookmarks?: boolean
 }

@@ -2,6 +2,7 @@ import { DeployInvokeOptions, OpenDialogSyncOptions, SaveDialogSyncOptions } fro
 import { AxiosInstance } from 'axios'
 import { DirEntry } from '~/api/fs'
 import { DatabaseExecuteResult } from '@common/global'
+import { CompressOptions } from '@common/params'
 
 interface DialogAPI {
   save: (options: SaveDialogSyncOptions) => Promise<string | null>
@@ -78,7 +79,7 @@ interface SqlAPI {
 interface DeployAPI {
   deploy: (props: DeployInvokeOptions) => Promise<string>
   stop: (recordId: string) => Promise<void>
-  compressTo: (path: string, mapper: Array<{ source: string; target: string }>) => Promise<void>
+  compressTo: (options: CompressOptions) => Promise<void>
 }
 
 declare global {

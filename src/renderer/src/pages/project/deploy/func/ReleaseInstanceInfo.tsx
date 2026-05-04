@@ -5,7 +5,7 @@ import {
 } from '@/service'
 import type { ReleaseInstance } from '@common/entity'
 import { MessageUtil } from '@/util'
-import { Button, Card, DrawerPlugin } from 'tdesign-vue-next'
+import { Card, DrawerPlugin } from 'tdesign-vue-next'
 import ReleaseAssetList from '@/pages/project/components/asset/list/ReleaseAssetList.vue'
 import CredentialList from '@/pages/project/components/credential/list/CredentialList.vue'
 
@@ -20,22 +20,6 @@ export async function openReleaseInstanceInfo(projectId: string, instanceId: str
   listReleaseVersionByInstanceId(instanceId, projectId)
     .then((res) => (versions.value = res))
     .catch((e) => MessageUtil.error('获取部署历史错误', e))
-
-  const compressing = ref(false)
-  const compressRef = ref()
-  const handleCompress = () => {
-    if (compressing.value) {
-      return
-    }
-    ;(compressRef.value?.compress(instance.value?.name || Date.now()) as Promise<void>)
-      .then(() => {
-        MessageUtil.success('压缩完成')
-      })
-      .catch((e) => MessageUtil.error('压缩失败', e))
-      .finally(() => {
-        compressing.value = false
-      })
-  }
 
   DrawerPlugin({
     header: false,
@@ -84,28 +68,12 @@ export async function openReleaseInstanceInfo(projectId: string, instanceId: str
           </div>
         </Card>
 
-        <Card title={'附件列表'} size={'small'}>
-          {{
-            actions: () => (
-              <Button
-                variant={'outline'}
-                size={'small'}
-                loading={compressing.value}
-                onClick={handleCompress}
-              >
-                {compressing.value ? '压缩中...' : '下载附件'}
-              </Button>
-            ),
-            default: () => (
-              <ReleaseAssetList
-                projectId={projectId}
-                scope={'instance'}
-                scopeId={instanceId}
-                ref={compressRef}
-              />
-            )
-          }}
-        </Card>
+        <ReleaseAssetList
+          projectId={projectId}
+          scope={'instance'}
+          scopeId={instanceId}
+          filename={instance.value?.name}
+        />
         <Card title={'凭证信息'} size={'small'}>
           <CredentialList projectId={projectId} instanceId={instanceId} />
         </Card>

@@ -10,13 +10,14 @@ export async function compressList(filename: string, items: Array<ReleaseAssetLi
     defaultPath: `${filename}.zip`
   })
   if (!path) return Promise.reject(Error('取消保存位置选择'))
-  await window.deployAPI.compressTo(
+  await window.deployAPI.compressTo({
     path,
-    items.map((item) => ({
-      source: item.path,
-      target: '/' + item.filename
+    mapper: items.map((item) => ({
+      localPath: item.path,
+      zipPath: '',
+      zipName: item.filename
     }))
-  )
+  })
   await window.shellAPI.showItemInFolder(path)
 }
 
@@ -30,14 +31,15 @@ export async function compressVersions(
     items: Array<ReleaseAssetListItem>
   }>
 ) {
-  const list = versions.flatMap((version) =>
+  const mapper = versions.flatMap((version) =>
     version.items.map((item) => ({
-      source: item.path,
-      target: `/${version.version}/${item.filename}`
+      localPath: item.path,
+      zipPath: `/${version.version}`,
+      zipName: item.filename
     }))
   )
 
-  if (!list || !list.length) {
+  if (!mapper || !mapper.length) {
     return Promise.reject(Error('附件列表为空'))
   }
   // 获取保存目录
@@ -46,6 +48,6 @@ export async function compressVersions(
     defaultPath: `${filename}.zip`
   })
   if (!path) return Promise.reject(Error('取消保存位置选择'))
-  await window.deployAPI.compressTo(path, list)
+  await window.deployAPI.compressTo({ path, mapper })
   await window.shellAPI.showItemInFolder(path)
 }

@@ -5,7 +5,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { FileFilter } from '@common/params'
+import { FileFilter, OpenDialogProperty } from '@common/params'
 
 const data = defineModel({
   type: String,
@@ -19,24 +19,10 @@ const props = defineProps({
   filters: {
     type: Object as PropType<Array<FileFilter>>
   },
-  properties: {
-    type: Object as PropType<
-      Array<
-        | 'openFile'
-        | 'openDirectory'
-        | 'multiSelections'
-        | 'showHiddenFiles'
-        | 'createDirectory'
-        | 'promptToCreate'
-        | 'noResolveAliases'
-        | 'treatPackageAsDirectory'
-        | 'dontAddToRecent'
-      >
-    >
-  },
   message: String,
   securityScopedBookmarks: Boolean,
   placeholder: String,
+  directory: Boolean,
   label: {
     type: String,
     default: ''
@@ -45,14 +31,28 @@ const props = defineProps({
 
 const btn = computed(() => {
   if (props.label) return props.label
-  if (props.properties?.includes('openDirectory')) return '选择文件夹'
+  if (props.directory) return '选择文件夹'
   return '选择文件'
 })
 
 const handleSelect = () => {
-  window.dialogAPI.open(props).then((result) => {
-    data.value = result ? result[0] || '' : ''
-  })
+  const properties = new Array<OpenDialogProperty>()
+  if (props.directory) {
+    properties.push('openDirectory')
+  }
+  window.dialogAPI
+    .open({
+      title: props.title,
+      defaultPath: props.defaultPath,
+      buttonLabel: props.buttonLabel,
+      filters: props.filters,
+      message: props.message,
+      securityScopedBookmarks: props.securityScopedBookmarks,
+      properties: properties
+    })
+    .then((result) => {
+      data.value = result ? result[0] || '' : ''
+    })
 }
 </script>
 <style scoped lang="less"></style>
