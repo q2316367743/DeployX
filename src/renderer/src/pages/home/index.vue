@@ -144,7 +144,7 @@ import dayjs from 'dayjs'
 import ShangZanBtn from '@/pages/home/components/ShangZanBtn.vue'
 import { openSz } from '@/pages/home/func/OpenSz'
 import { APP_AUTHOR, APP_DESC, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
-import logo from '../../../../../resources/icon.png?asset'
+import logo from '@/assets/image/icon.png'
 
 const router = useRouter()
 

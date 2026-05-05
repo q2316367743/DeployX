@@ -14,6 +14,11 @@ export default defineConfig({
         $: resolve('src/main'),
         '@common': resolve('src/common')
       }
+    },
+    build: {
+      rollupOptions: {
+        external: ['better-sqlite3']
+      }
     }
   },
   preload: {
