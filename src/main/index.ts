@@ -1,9 +1,41 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, shell, nativeImage, BrowserWindow, Tray, Menu } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import './support'
 import { APP_NAME } from '@common/global'
+
+export function createTray(mainWindow: BrowserWindow) {
+  const iconImg = nativeImage.createFromPath(icon)
+  const tray = new Tray(iconImg.resize({ height: 16 }))
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: '显示 / 隐藏',
+      click: () => {
+        if (mainWindow.isVisible()) {
+          mainWindow.hide()
+        } else {
+          mainWindow.show()
+          mainWindow.focus()
+        }
+      }
+    },
+    {
+      label: '退出',
+      click: () => {
+        // 先关闭全部窗口
+        BrowserWindow.getAllWindows().forEach((window) => {
+          window.destroy()
+        })
+        // 再退出
+        app.quit()
+      }
+    }
+  ])
+  tray.setContextMenu(contextMenu)
+  return tray
+}
 
 function createWindow(): void {
   // Create the browser window.
@@ -15,7 +47,7 @@ function createWindow(): void {
     minHeight: 800,
     show: false,
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon } : {}),
+    icon: icon,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
@@ -39,6 +71,13 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+
+  createTray(mainWindow)
+
+  mainWindow.on('close', (event) => {
+    event.preventDefault()
+    mainWindow.hide()
+  })
 }
 
 // This method will be called when Electron has finished
