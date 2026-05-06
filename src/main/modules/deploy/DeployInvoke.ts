@@ -251,11 +251,23 @@ async function executeStep(
 
     case 'local_post':
       if (script.target_dir) {
-        await transferLocalFiles(script, {
-          onFile: (source, target) => {
-            onLog('stdout', `复制文件: ${source} -> ${target}\n`)
-          }
-        })
+        if (script.script_type === 'local') {
+          await transferLocalFiles(script, {
+            onLog: onLog,
+            onFile: (source, target) => {
+              onLog('stdout', `复制文件: ${source} -> ${target}\n`)
+            }
+          })
+        } else if (script.script_type === 'remote') {
+          await transferRemoteFiles(host, script, {
+            onLog: onLog,
+            onFile: (source, target) => {
+              onLog('stdout', `传输文件: ${source} -> ${target}\n`)
+            }
+          })
+        } else {
+          return Promise.reject(new Error('不支持的脚本类型'))
+        }
       }
       break
 
@@ -274,11 +286,7 @@ async function executeStep(
       break
 
     case 'remote_deploy':
-      await transferRemoteFiles(host, script, {
-        onFile: (source, target) => {
-          onLog('stdout', `传输文件: ${source} -> ${target}\n`)
-        }
-      })
+      // TODO: 远程部署
       break
 
     case 'remote_post':

@@ -15,14 +15,15 @@ const modelValue = defineModel({
 })
 
 interface Props {
-  language: MonacoLanguage
+  language?: MonacoLanguage
   readonly?: boolean
   height?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   readonly: false,
-  height: '100%'
+  height: '100%',
+  language: 'plaintext'
 })
 
 const containerRef = ref<HTMLElement>()

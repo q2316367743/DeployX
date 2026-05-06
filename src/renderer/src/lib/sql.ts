@@ -1,5 +1,5 @@
 import { LOG_MIGRATE_FILES, MAIN_MIGRATE_FILES } from '@/global/Constants'
-import { logError, logInfo } from '@/lib/log'
+import { logError, logDebug } from '@/lib/log'
 import { BaseMapper, QueryChain, generatePlaceholders, type TableLike } from '@/util'
 import { DatabaseExecuteResult } from '@common/global'
 
@@ -91,45 +91,45 @@ export class SqlWrapper<N extends string> extends SqlBase<N> {
 
   async migrate() {
     // 1. 检查 schema_version 表是否存在
-    logInfo('[sql] 1. 检查 schema_version 表是否存在')
+    logDebug('[sql] 1. 检查 schema_version 表是否存在')
     const rows = await this.select<
       Array<{
         name: string
       }>
     >("SELECT name FROM sqlite_master WHERE type='table' AND name='schema_version';")
     if (!rows || !rows.length) {
-      logInfo('[sql] 表不存在，创建 schema_version 表')
+      logDebug('[sql] 表不存在，创建 schema_version 表')
       await this.execute(
         'CREATE TABLE schema_version (version int PRIMARY KEY,applied_at DATETIME DEFAULT CURRENT_TIMESTAMP);'
       )
     } else {
-      logInfo('[sql] 表已存在，跳过创建')
+      logDebug('[sql] 表已存在，跳过创建')
     }
 
     // 2. 获取当前版本
-    logInfo('[sql] 2. 获取当前版本')
+    logDebug('[sql] 2. 获取当前版本')
     const current = await this.getLatestVersion()
-    logInfo('[sql] 当前版本: ', current)
+    logDebug('[sql] 当前版本: ', current)
     const pending = this.migrateFiles
       .filter((m) => m.version > current)
       .sort((a, b) => a.version - b.version)
 
     for (const { file, version } of pending) {
       const sql = await (await fetch(file)).text()
-      logInfo('[sql] 开始处理文件：', file, ',版本：', version)
+      logDebug('[sql] 开始处理文件：', file, ',版本：', version)
       await this.execute('BEGIN')
       try {
-        logInfo('[sql] 执行sql文件')
+        logDebug('[sql] 执行sql文件')
         await this.execute(sql)
-        logInfo('[sql] 插入版本')
+        logDebug('[sql] 插入版本')
         await this.execute(
           `INSERT INTO schema_version(version)
                             VALUES (${generatePlaceholders(1)})`,
           [version]
         )
-        logInfo('[sql] 提交事务')
+        logDebug('[sql] 提交事务')
         await this.execute('COMMIT')
-        logInfo(`[sql] ✅ migration ${file} applied`)
+        logDebug(`[sql] ✅ migration ${file} applied`)
       } catch (e) {
         await this.execute('ROLLBACK')
         logError(`[sql] ❌ migration ${file} failed`, e)

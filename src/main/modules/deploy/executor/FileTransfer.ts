@@ -1,5 +1,6 @@
-import { promises as fs } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { existsSync } from 'node:fs'
+import { mkdir, copyFile, readdir, rm } from 'node:fs/promises'
+import { join, dirname, relative, sep } from 'node:path'
 import type { DeployScriptView } from '@common/entity/deploy/DeployScript'
 import type { HostCore } from '@common/entity/host/Host'
 import { Client as SftpClient, type ConnectConfig, type SFTPWrapper } from 'ssh2'
@@ -7,6 +8,7 @@ import { logDebug, logError, logInfo } from '$/global/Logger'
 
 export interface FileTransferCallback {
   onFile?: (source: string, target: string) => void
+  onLog: (stream: 'stdout' | 'stderr', content: string) => void
 }
 
 /**
@@ -17,22 +19,37 @@ export async function transferLocalFiles(
   callback?: FileTransferCallback
 ): Promise<void> {
   const workDir = script.local_work_dir
+  const matchDir = script.build_output_dir || workDir
   const targetDir = script.target_dir || workDir
   const rules = normalizeRules(script.match_rules)
 
-  const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
+  callback?.onLog(
+    'stdout',
+    `本地文件传输，扫描目录: ${matchDir}, 目标目录: ${targetDir}, 扫描深度: ${script.scan_depth}， 匹配规则: ${rules.join(' | ')}\n`
+  )
 
-  logInfo(`本地文件传输，源目录: ${workDir}, 目标目录: ${targetDir}, 文件数量: ${files.length}`)
+  const files = await collectFiles(matchDir, script.scan_depth, rules, script.match_mode)
+
+  logInfo(`本地文件传输，源目录: ${matchDir}, 目标目录: ${targetDir}, 文件数量: ${files.length}`)
 
   for (const file of files) {
-    const sourcePath = join(workDir, file)
+    const sourcePath = join(matchDir, file)
     const targetPath = join(targetDir, file)
     callback?.onFile?.(sourcePath, targetPath)
 
     logDebug(`复制文件: ${sourcePath} -> ${targetPath}`)
 
-    await fs.mkdir(join(targetDir, relative(workDir, file)), { recursive: true })
-    await fs.copyFile(sourcePath, targetPath)
+    const targetFolder = dirname(targetPath)
+    if (!existsSync(targetFolder)) {
+      logDebug('文件夹不存在，创建')
+      await mkdir(targetFolder, { recursive: true })
+    }
+    if (existsSync(targetPath)) {
+      logDebug(`目标文件「${targetPath}」存在，删除`)
+      await rm(targetPath, { recursive: true, force: true })
+    }
+
+    await copyFile(sourcePath, targetPath)
   }
 }
 
@@ -50,7 +67,10 @@ export async function transferRemoteFiles(
 
   const files = await collectFiles(workDir, script.scan_depth, rules, script.match_mode)
 
-  logInfo(`远程文件传输，主机: ${host.host}:${host.port}, 文件数量: ${files.length}`)
+  callback?.onLog(
+    'stdout',
+    `远程文件传输，主机: ${host.host}:${host.port}, 文件数量: ${files.length}`
+  )
 
   const client = await connectSsh(host)
   try {
@@ -112,7 +132,7 @@ async function collectFiles(
   const files: string[] = []
 
   async function walk(currentDir: string): Promise<void> {
-    const entries = await fs.readdir(currentDir, { withFileTypes: true })
+    const entries = await readdir(currentDir, { withFileTypes: true })
 
     for (const entry of entries) {
       const fullPath = join(currentDir, entry.name)

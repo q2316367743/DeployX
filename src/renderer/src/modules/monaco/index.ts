@@ -1,18 +1,16 @@
 // 导出语言列表与语言支持
-import * as monaco from 'monaco-editor';
-import { registerBatLanguage } from '@/modules/monaco/bat';
-import { registerNginxLanguage } from '@/modules/monaco/nginx';
-import { registerPowerShellLanguage } from '@/modules/monaco/ps1';
-import { registerShLanguage } from '@/modules/monaco/bash';
+import * as monaco from 'monaco-editor'
+import { registerBatLanguage } from '@/modules/monaco/bat'
+import { registerNginxLanguage } from '@/modules/monaco/nginx'
+import { registerPowerShellLanguage } from '@/modules/monaco/ps1'
+import { registerShLanguage } from '@/modules/monaco/bash'
 
-export type MonacoLanguage = string;
+export type MonacoLanguage = string
 
 export const getMonacoLanguages = (): MonacoLanguage[] => {
-  const languages = monaco.languages.getLanguages();
-  return languages
-    .map(lang => lang.id)
-    .slice(0, 30);
-};
+  const languages = monaco.languages.getLanguages()
+  return languages.map((lang) => lang.id).slice(0, 30)
+}
 
 export const MONACO_LANGUAGES: MonacoLanguage[] = [
   'plaintext',
@@ -46,28 +44,28 @@ export const MONACO_LANGUAGES: MonacoLanguage[] = [
   'r',
   'scala',
   'swift'
-];
+]
 
 export function registerMonacoLanguages() {
-  registerBatLanguage();
-  registerNginxLanguage();
-  registerPowerShellLanguage();
-  registerShLanguage();
+  registerBatLanguage()
+  registerNginxLanguage()
+  registerPowerShellLanguage()
+  registerShLanguage()
 }
 
 export const inferMonacoLanguageByFilename = (filename: string): MonacoLanguage => {
-  const known = new Set(MONACO_LANGUAGES);
-  const name = (filename || '').trim();
-  if (!name) return 'plaintext';
+  const known = new Set(MONACO_LANGUAGES)
+  const name = (filename || '').trim()
+  if (!name) return 'plaintext'
 
-  const lower = name.toLowerCase();
+  const lower = name.toLowerCase()
 
-  if (lower === 'dockerfile' || lower.endsWith('/dockerfile')) return 'dockerfile';
-  if (lower === 'nginx.conf' || lower.endsWith('.nginx.conf')) return 'nginx';
+  if (lower === 'dockerfile' || lower.endsWith('/dockerfile')) return 'dockerfile'
+  if (lower === 'nginx.conf' || lower.endsWith('.nginx.conf')) return 'nginx'
 
-  const base = lower.split('/').pop() ?? lower;
-  const dotIndex = base.lastIndexOf('.');
-  const ext = dotIndex >= 0 ? base.slice(dotIndex + 1) : '';
+  const base = lower.split('/').pop() ?? lower
+  const dotIndex = base.lastIndexOf('.')
+  const ext = dotIndex >= 0 ? base.slice(dotIndex + 1) : ''
 
   const extMap: Record<string, MonacoLanguage> = {
     js: 'javascript',
@@ -119,9 +117,9 @@ export const inferMonacoLanguageByFilename = (filename: string): MonacoLanguage 
     r: 'r',
     scala: 'scala',
     swift: 'swift'
-  };
+  }
 
-  const language = ext ? extMap[ext] : undefined;
-  if (!language) return 'plaintext';
-  return known.has(language) ? language : 'plaintext';
-};
+  const language = ext ? extMap[ext] : undefined
+  if (!language) return 'plaintext'
+  return known.has(language) ? language : 'plaintext'
+}

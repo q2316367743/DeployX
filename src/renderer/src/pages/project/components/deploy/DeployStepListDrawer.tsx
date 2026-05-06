@@ -4,13 +4,13 @@ import {
   Descriptions,
   DescriptionsItem,
   DrawerPlugin,
-  type PrimaryTableCol,
+  Paragraph,
   Steps,
-  Table,
   Tag
 } from 'tdesign-vue-next'
 import { deployLogList, deployStepList } from '@/modules/deploy'
 import type { TdStepItemProps } from 'tdesign-vue-next/es/steps/type'
+import MonacoEditor from '@/components/MonacoEditor/MonacoEditor.vue'
 
 const stepTypeLabel: Record<string, string> = {
   local_build: '本地构建',
@@ -44,6 +44,8 @@ export const openDeployStepListDrawer = (recordId: string) => {
   const logLoading = ref(false)
   const pollingTimer = ref<number | null>(null)
   const tableRef = ref()
+
+  const text = computed(() => logs.value.map((e) => e.content).join('\n'))
 
   const loadList = () => {
     if (loading.value) return
@@ -127,35 +129,12 @@ export const openDeployStepListDrawer = (recordId: string) => {
     })
   }
 
-  onBeforeUnmount(stopPolling)
-
   const selectStep = (step: DeployStep) => {
     currentStep.value = step
     loadLogs(step.id)
   }
 
   loadList()
-
-  const logColumns: Array<PrimaryTableCol<DeployLog>> = [
-    { colKey: 'line_num', title: '行号', width: 80 },
-    {
-      colKey: 'stream',
-      title: '流',
-      width: 80,
-      cell: (_h, { row }) => (
-        <Tag theme={row.stream === 'stderr' ? 'danger' : 'default'} variant="light">
-          {row.stream}
-        </Tag>
-      )
-    },
-    { colKey: 'content', title: '内容', ellipsis: true, minWidth: 300 },
-    {
-      colKey: 'created_at',
-      title: '时间',
-      width: 180,
-      cell: (_h, { row }) => <span>{formatDatetime(row.created_at, true)}</span>
-    }
-  ]
 
   const currentStepId = computed({
     get: () => {
@@ -174,6 +153,9 @@ export const openDeployStepListDrawer = (recordId: string) => {
     footer: false,
     closeBtn: true,
     size: '100vw',
+    onClose: () => {
+      stopPolling()
+    },
     default: () => (
       <div class="deploy-step-drawer">
         {/* 步骤条 */}
@@ -237,7 +219,25 @@ export const openDeployStepListDrawer = (recordId: string) => {
                   : '-'
               },
               ...(currentStep.value.error
-                ? [{ label: '错误信息', content: currentStep.value.error }]
+                ? [
+                    {
+                      label: '错误信息',
+                      content: () => (
+                        <Paragraph
+                          style={{ margin: '0' }}
+                          ellipsis={{
+                            row: 1,
+                            tooltipProps: {
+                              content: currentStep.value?.error,
+                              showArrow: false
+                            }
+                          }}
+                        >
+                          {currentStep.value?.error}
+                        </Paragraph>
+                      )
+                    }
+                  ]
                 : [])
             ].map((e) => (
               <DescriptionsItem
@@ -250,19 +250,11 @@ export const openDeployStepListDrawer = (recordId: string) => {
         )}
 
         {/* 日志表格 */}
-        <Table
-          ref={tableRef}
-          columns={logColumns as never}
-          data={logs.value}
-          loading={logLoading.value}
-          rowKey="id"
-          scroll={{
-            type: 'virtual',
-            isFixedRowHeight: true,
-            rowHeight: 49
-          }}
-          bordered={true}
-          maxHeight={'calc(100vh - 310px)'}
+        <MonacoEditor
+          modelValue={text.value}
+          height={currentStep.value?.error ? 'calc(100vh - 330px)' : 'calc(100vh - 300px)'}
+          readonly={true}
+          language={'plaintext'}
         />
       </div>
     )
