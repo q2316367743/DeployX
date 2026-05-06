@@ -118,8 +118,8 @@
         {{ APP_AUTHOR }}
       </div>
       <a :href="APP_GITHUB" target="_blank" class="github-link">
-        <logo-github-icon />
-        GitHub
+        <img :src="gitee" alt="Gitee" />
+        Gitee
       </a>
     </div>
   </div>
@@ -145,6 +145,7 @@ import ShangZanBtn from '@/pages/home/components/ShangZanBtn.vue'
 import { openSz } from '@/pages/home/func/OpenSz'
 import { APP_AUTHOR, APP_DESC, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
 import logo from '@/assets/image/icon.png'
+import gitee from '@/assets/icon/gitee.svg'
 
 const router = useRouter()
 
