@@ -93,7 +93,7 @@
         </div>
       </div>
       <div v-else class="empty-state">
-        <t-icon name="file" size="48px" />
+        <file-icon size="48px" />
         <p>选择一个文件开始编辑</p>
       </div>
     </t-content>
@@ -104,6 +104,7 @@ import {
   AddIcon,
   DeleteIcon,
   FileCodeIcon,
+  FileIcon,
   FileWordIcon,
   MoreIcon,
   SaveIcon,

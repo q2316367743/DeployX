@@ -40,7 +40,8 @@
         >
           <template #name="{ row }">
             <div class="credential-name">
-              <t-icon :name="row.type === 'password' ? 'lock-on' : 'key'" class="type-icon" />
+              <lock-on-icon v-if="row.type === 'password'" class="type-icon" />
+              <key-icon v-else class="type-icon" />
               <span>{{ row.name }}</span>
             </div>
           </template>
@@ -65,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import { AddIcon, SearchIcon } from 'tdesign-icons-vue-next'
+import { AddIcon, KeyIcon, LockOnIcon, SearchIcon } from 'tdesign-icons-vue-next'
 import type { PrimaryTableCol } from 'tdesign-vue-next'
 import type { HostCredential } from '@common/entity'
 import { listHostCredential } from '@/service'

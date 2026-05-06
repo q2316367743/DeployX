@@ -148,13 +148,14 @@ export const openDeployStepListDrawer = (recordId: string) => {
     }
   })
 
-  DrawerPlugin({
+  const dp = DrawerPlugin({
     header: '部署步骤',
     footer: false,
     closeBtn: true,
     size: '100vw',
     onClose: () => {
       stopPolling()
+      dp.destroy?.()
     },
     default: () => (
       <div class="deploy-step-drawer">
@@ -251,7 +252,7 @@ export const openDeployStepListDrawer = (recordId: string) => {
 
         {/* 日志表格 */}
         <MonacoEditor
-          modelValue={text.value}
+          v-model={text.value}
           height={currentStep.value?.error ? 'calc(100vh - 330px)' : 'calc(100vh - 300px)'}
           readonly={true}
           language={'plaintext'}

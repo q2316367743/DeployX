@@ -14,16 +14,23 @@ const modelValue = defineModel({
   default: ''
 })
 
-interface Props {
-  language?: MonacoLanguage
-  readonly?: boolean
-  height?: string
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  readonly: false,
-  height: '100%',
-  language: 'plaintext'
+const props = defineProps({
+  language: {
+    type: String as PropType<MonacoLanguage>,
+    default: 'plaintext'
+  },
+  readonly: {
+    type: Boolean,
+    default: false
+  },
+  height: {
+    type: String,
+    default: '100%'
+  },
+  minimap: {
+    type: Boolean,
+    default: true
+  }
 })
 
 const containerRef = ref<HTMLElement>()
@@ -38,7 +45,7 @@ const initEditor = async () => {
     readOnly: props.readonly,
     theme: isDark.value ? 'vs-dark' : 'vs',
     automaticLayout: true,
-    minimap: { enabled: false },
+    minimap: { enabled: props.minimap },
     scrollBeyondLastLine: false,
     fontSize: 14,
     lineNumbers: 'on',
