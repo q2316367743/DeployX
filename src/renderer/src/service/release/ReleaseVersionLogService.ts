@@ -37,6 +37,7 @@ export function saveReleaseVersionLog(id: string, content: Array<VersionLogConte
   return useSql()
     .mapper<ReleaseVersionLog>('release_version_log')
     .updateById(id, {
-      content: JSON.stringify(content)
+      content: JSON.stringify(content),
+      updated_at: Date.now()
     })
 }

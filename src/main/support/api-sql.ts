@@ -24,6 +24,7 @@ async function execute(
 
   const update = database!.prepare(statements[0])
   const info = update.run(...values)
+
   return {
     rowsAffected: info?.changes || 0,
     lastInsertId: info?.lastInsertRowid || null
