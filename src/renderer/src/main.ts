@@ -5,9 +5,9 @@ import '@/assets/style/global.less'
 import 'virtual:uno.css'
 import { createPinia } from 'pinia'
 import { router } from '@/router'
-import { initPath } from '@/global/Constants'
 import { useLogSql, useSql } from '@/lib/sql'
 import { registerMonacoLanguages } from '@/modules/monaco'
+import { initPath } from '@/global/Constants'
 
 // 注册语言
 registerMonacoLanguages()
@@ -51,10 +51,8 @@ self.MonacoEnvironment = {
   }
 }
 
-Promise.all([initPath()]).finally(() => {
-  // 两个数据库一起合并
-  Promise.all([useSql().migrate(), useLogSql().migrate()]).finally(() => {
-    document.getElementById('init')?.remove()
-    createApp(App).use(createPinia()).use(router).mount('#app')
-  })
+// 两个数据库一起合并
+Promise.all([initPath(), useSql().migrate(), useLogSql().migrate()]).finally(() => {
+  document.getElementById('init')?.remove()
+  createApp(App).use(createPinia()).use(router).mount('#app')
 })

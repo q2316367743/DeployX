@@ -74,6 +74,7 @@ const renderLine = (content: string): string => {
   const colors = isDark.value ? ANSI_COLORS_DARK : ANSI_COLORS_LIGHT
   const escaped = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+  // eslint-disable-next-line no-control-regex
   return escaped.replace(/\x1b\[([\d;]*)m/g, (_match, codes) => {
     if (!codes) return ''
     const colorCodes = codes.split(';').map(Number)
