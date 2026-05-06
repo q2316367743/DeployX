@@ -1,3 +1,8 @@
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+}
+
 :root, :root[theme-mode="light"] {
     --td-brand-color-1: #eff6fc;
     --td-brand-color-2: #d0e7f8;

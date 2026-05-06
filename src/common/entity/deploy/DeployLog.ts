@@ -8,6 +8,6 @@ export interface DeployLog extends BaseEntity {
   step_id: string
 
   line_num: number
-  stream: string
+  stream: 'stdout' | 'stderr'
   content: string
 }

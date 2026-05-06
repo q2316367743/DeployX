@@ -10,7 +10,7 @@ import {
 } from 'tdesign-vue-next'
 import { deployLogList, deployStepList } from '@/modules/deploy'
 import type { TdStepItemProps } from 'tdesign-vue-next/es/steps/type'
-import MonacoEditor from '@/components/MonacoEditor/MonacoEditor.vue'
+import LogView from '@/components/LogView/LogView.vue'
 
 const stepTypeLabel: Record<string, string> = {
   local_build: '本地构建',
@@ -44,8 +44,6 @@ export const openDeployStepListDrawer = (recordId: string) => {
   const logLoading = ref(false)
   const pollingTimer = ref<number | null>(null)
   const tableRef = ref()
-
-  const text = computed(() => logs.value.map((e) => e.content).join('\n'))
 
   const loadList = () => {
     if (loading.value) return
@@ -251,11 +249,9 @@ export const openDeployStepListDrawer = (recordId: string) => {
         )}
 
         {/* 日志表格 */}
-        <MonacoEditor
-          v-model={text.value}
+        <LogView
+          logs={logs.value}
           height={currentStep.value?.error ? 'calc(100vh - 330px)' : 'calc(100vh - 300px)'}
-          readonly={true}
-          language={'plaintext'}
         />
       </div>
     )
