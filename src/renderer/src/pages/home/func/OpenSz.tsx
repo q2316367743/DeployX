@@ -6,6 +6,7 @@ export const openSz = () => {
     header: false,
     footer: false,
     placement: 'center',
+    closeBtn: false,
     default: () => <Image src={sz} alt="赏赞码" />
   })
 }

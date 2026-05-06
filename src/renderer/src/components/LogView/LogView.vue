@@ -13,15 +13,12 @@
           :key="log.line_num"
           class="log-line"
           :class="{ 'log-stderr': log.stream === 'stderr' }"
-          :data-line="log.line_num"
-          @click="onLineClick"
         >
           <span class="log-line-num">{{ log.line_num }}</span>
           <pre class="log-line-content"><code v-html="renderLine(log.content)"></code></pre>
         </div>
       </div>
     </div>
-    <div v-if="focusedLine" class="log-cursor" :style="cursorStyle">{{ focusedLine.line_num }}</div>
   </div>
 </template>
 
@@ -75,18 +72,20 @@ const renderLine = (content: string): string => {
   const escaped = content.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
   // eslint-disable-next-line no-control-regex
-  return escaped.replace(/\x1b\[([\d;]*)m/g, (_match, codes) => {
-    if (!codes) return ''
+  let result = escaped.replace(/\x1b\[([\d;]*)m/g, (_match, codes) => {
+    if (!codes) return '</span>'
     const colorCodes = codes.split(';').map(Number)
     const fgCode = colorCodes.find((c) => (c >= 30 && c <= 37) || (c >= 90 && c <= 97))
     if (fgCode !== undefined && colors[fgCode]) {
-      return `<span style="color:${colors[fgCode]}">`
+      return `</span><span style="color:${colors[fgCode]}">`
     }
     if (colorCodes.includes(0)) {
       return '</span>'
     }
     return ''
   })
+
+  return result
 }
 
 const props = defineProps({
@@ -106,13 +105,6 @@ const BUFFER = 5
 const containerRef = ref<HTMLElement | null>(null)
 const scrollTop = ref(0)
 const containerHeight = ref(0)
-const focusedLine = ref<DeployLog | null>(null)
-const cursorStyle = ref<{ top: string; left: string; width: string; height: string }>({
-  top: '0px',
-  left: '0px',
-  width: '0px',
-  height: '0px'
-})
 
 const totalHeight = computed(() => (props.logs?.length || 0) * ROW_HEIGHT)
 
@@ -136,29 +128,6 @@ const visibleLogs = computed(() => {
 const onScroll = (e: Event) => {
   const target = e.target as HTMLElement
   scrollTop.value = target.scrollTop
-}
-
-const onLineClick = (e: MouseEvent) => {
-  const lineEl = (e.target as HTMLElement).closest('.log-line') as HTMLElement
-  if (!lineEl) return
-
-  const lineNum = Number(lineEl.dataset.line)
-  const log = props.logs?.find((l) => l.line_num === lineNum)
-  if (!log) return
-
-  focusedLine.value = log
-
-  const containerRect = containerRef.value?.getBoundingClientRect()
-  const lineRect = lineEl.getBoundingClientRect()
-
-  if (containerRect && lineRect) {
-    cursorStyle.value = {
-      top: lineRect.top - containerRect.top + 'px',
-      left: '0px',
-      width: lineRect.width + 'px',
-      height: lineRect.height + 'px'
-    }
-  }
 }
 
 const updateContainerHeight = () => {
@@ -186,6 +155,23 @@ onUnmounted(() => {
   position: relative;
   tab-size: 4;
   white-space: pre;
+}
+
+.log-view::-webkit-scrollbar {
+  width: 10px;
+}
+
+.log-view::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.log-view::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.3);
+  border-radius: 5px;
+}
+
+.log-view::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.5);
 }
 
 .log-theme-dark {
@@ -230,8 +216,6 @@ onUnmounted(() => {
 .log-line {
   display: flex;
   height: 20px;
-  cursor: default;
-  user-select: none;
 }
 
 .log-line:hover {
@@ -250,6 +234,7 @@ onUnmounted(() => {
   color: var(--log-line-num-color);
   border-right: 1px solid var(--log-line-num-border);
   user-select: none;
+  cursor: default;
 }
 
 .log-line-content {
@@ -261,19 +246,10 @@ onUnmounted(() => {
   font-size: inherit;
   white-space: pre;
   min-height: 20px;
+  user-select: text;
   code {
     font-family: inherit;
     font-size: inherit;
   }
-}
-
-.log-cursor {
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-  background: var(--log-cursor-bg);
-  border-left: 2px solid var(--log-cursor-border);
-  z-index: 1;
 }
 </style>

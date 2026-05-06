@@ -41,7 +41,7 @@ export function createTray(mainWindow: BrowserWindow) {
 
 function createWindow(): void {
   // Create the browser window.
-  ews({
+  const state = ews({
     defaultHeight: 800,
     defaultWidth: 1200,
     path: APP_DATA_DB_DIR,
@@ -49,8 +49,10 @@ function createWindow(): void {
   })
   const mainWindow = new BrowserWindow({
     title: APP_NAME,
-    width: 1200,
-    height: 800,
+    width: state.width,
+    height: state.height,
+    x: state.x,
+    y: state.y,
     minWidth: 1200,
     minHeight: 800,
     show: false,
@@ -62,6 +64,7 @@ function createWindow(): void {
       nodeIntegration: true
     }
   })
+  state.manage(mainWindow)
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
