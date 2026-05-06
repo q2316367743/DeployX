@@ -105,6 +105,7 @@ const BUFFER = 5
 const containerRef = ref<HTMLElement | null>(null)
 const scrollTop = ref(0)
 const containerHeight = ref(0)
+const isUserScrolled = ref(false)
 
 const totalHeight = computed(() => (props.logs?.length || 0) * ROW_HEIGHT)
 
@@ -128,6 +129,9 @@ const visibleLogs = computed(() => {
 const onScroll = (e: Event) => {
   const target = e.target as HTMLElement
   scrollTop.value = target.scrollTop
+  // 检测用户是否手动滚动到了非底部位置
+  const isNearBottom = target.scrollHeight - target.scrollTop - target.clientHeight < ROW_HEIGHT * 2
+  isUserScrolled.value = !isNearBottom
 }
 
 const updateContainerHeight = () => {
@@ -140,6 +144,15 @@ onMounted(() => {
   updateContainerHeight()
   window.addEventListener('resize', updateContainerHeight)
 })
+
+watch(
+  () => props.logs?.length,
+  () => {
+    if (!isUserScrolled.value && containerRef.value) {
+      containerRef.value.scrollTop = containerRef.value.scrollHeight
+    }
+  }
+)
 
 onUnmounted(() => {
   window.removeEventListener('resize', updateContainerHeight)
