@@ -9,6 +9,5 @@ export const APP_DATA_DB_DIR = join(APP_DATA_DIR, 'db')
 const APP_DATA_ASSET_DIR = join(APP_DATA_DIR, 'asset')
 
 export const initPath = () => {
-  if (!existsSync(APP_DATA_DB_DIR)) mkdirSync(APP_DATA_DB_DIR)
   if (!existsSync(APP_DATA_ASSET_DIR)) mkdirSync(APP_DATA_ASSET_DIR)
 }
