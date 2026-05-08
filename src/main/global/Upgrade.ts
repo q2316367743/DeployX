@@ -2,7 +2,7 @@
 import { autoUpdater, UpdateInfo } from 'electron-updater'
 import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
-import { logError } from '$/global/Logger'
+import { logError, logInfo } from '$/global/Logger'
 import { APP_VERSION } from '@common/global'
 import { getMainWindow } from '$/modules/app/MainWindow'
 
@@ -50,7 +50,7 @@ export const checkUpgrade = async () => {
   }
 
   const result = await autoUpdater.checkForUpdates()
-  console.log('result: ', result)
+  logInfo('result: ', result)
 
   if (!result || !result.updateInfo) {
     return {
@@ -94,7 +94,7 @@ export const startDownload = async () => {
       url: result.path,
       provider: 'generic'
     })
-    console.log('[流程] 下载更新开始，URL:', result.path)
+    logInfo('[流程] 下载更新开始，URL:', result.path)
 
     autoUpdater.on('download-progress', (progressObj) => {
       getMainWindow()?.webContents.send('upgrade/progress', {
@@ -106,26 +106,26 @@ export const startDownload = async () => {
     })
 
     autoUpdater.on('update-downloaded', () => {
-      console.log('[流程] 下载更新完成')
+      logInfo('[流程] 下载更新完成')
       getMainWindow()?.webContents.send('upgrade/downloaded')
       resolve()
     })
 
     autoUpdater.on('error', (err) => {
-      console.error('[流程] 下载更新失败:', err)
+      logError('[流程] 下载更新失败:', err)
       getMainWindow()?.webContents.send('upgrade/error', err.message)
       reject(err)
     })
 
     autoUpdater.downloadUpdate().catch((err) => {
-      console.error('[流程] 下载更新失败:', err)
-      console.error('[DEBUG] 错误堆栈:', (err as Error)?.stack)
+      logError('[流程] 下载更新失败:', err)
+      logError('[DEBUG] 错误堆栈:', (err as Error)?.stack)
       reject(err)
     })
   })
 }
 
 export const installUpgrade = () => {
-  console.log('[流程] 开始安装更新')
+  logInfo('[流程] 开始安装更新')
   autoUpdater.quitAndInstall()
 }
