@@ -1,3 +1,4 @@
+import './api-app'
 import './api-dialog'
 import './api-sql'
 import './api-path'

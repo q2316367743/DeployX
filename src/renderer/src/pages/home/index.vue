@@ -9,7 +9,7 @@
           <h1 class="app-title">
             <span>{{ APP_NAME }}</span>
             <span class="font-size-16px ml-16px">
-              <t-tag theme="warning">v{{ APP_VERSION }}</t-tag>
+              <upgrade-button />
             </span>
           </h1>
           <p class="app-subtitle">{{ APP_DESC }}</p>
@@ -113,7 +113,6 @@
     </div>
 
     <div class="welcome-tag">
-      <upgrade-button />
       <div class="footer-button ml-auto">
         <user-icon />
         {{ APP_AUTHOR }}

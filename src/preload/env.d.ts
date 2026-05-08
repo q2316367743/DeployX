@@ -83,13 +83,25 @@ interface DeployAPI {
   compressTo: (options: CompressOptions) => Promise<void>
 }
 
+interface UpgradeProgress {
+  percent: number
+  bytesPerSecond: number
+  transferred: number
+  total: number
+}
+
 interface AppAPI {
   checkUpgrade: () => Promise<{
     updateAvailable: boolean
     currentVersion: string
     newVersion?: string
+    isLatest?: boolean
   }>
-  executeUpgrade: () => Promise<void>
+  startDownload: () => Promise<void>
+  installUpgrade: () => Promise<void>
+  onProgress: (callback: (progress: UpgradeProgress) => void) => () => void
+  onDownloaded: (callback: () => void) => () => void
+  onError: (callback: (error: string) => void) => () => void
 }
 
 declare global {
