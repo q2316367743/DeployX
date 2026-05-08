@@ -3,7 +3,6 @@ import { AxiosInstance } from 'axios'
 import { DirEntry } from '~/api/fs'
 import { DatabaseExecuteResult } from '@common/global'
 import { CompressOptions } from '@common/params'
-import { upgradeAPI } from './api/app'
 
 interface DialogAPI {
   save: (options: SaveDialogSyncOptions) => Promise<string | null>
@@ -102,6 +101,9 @@ interface AppAPI {
   onProgress: (callback: (progress: UpgradeProgress) => void) => () => void
   onDownloaded: (callback: () => void) => () => void
   onError: (callback: (error: string) => void) => () => void
+  main: {
+    devTool: () => Promise<void>
+  }
 }
 
 declare global {

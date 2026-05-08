@@ -32,5 +32,11 @@ export const appAPI = {
   onError: (callback: (error: string) => void) => {
     ipcRenderer.on('upgrade/error', (_, error) => callback(error))
     return () => ipcRenderer.removeAllListeners('upgrade/error')
+  },
+
+  main: {
+    devTool: (): Promise<void> => {
+      return ipcRenderer.invoke('/api/app/main/dev-tool')
+    }
   }
 }

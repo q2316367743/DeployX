@@ -113,7 +113,7 @@
     </div>
 
     <div class="welcome-tag">
-      <div class="footer-button ml-auto">
+      <div class="footer-button ml-auto" @click="handleDevTool()">
         <user-icon />
         {{ APP_AUTHOR }}
       </div>
@@ -147,10 +147,12 @@ import { openReleaseProjectCxt, openReleaseProjectDialog } from './func/ReleaseP
 import dayjs from 'dayjs'
 import ShangZanBtn from '@/pages/home/components/ShangZanBtn.vue'
 import { openSz } from '@/pages/home/func/OpenSz'
-import { APP_AUTHOR, APP_DESC, APP_GITEE, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
+import { APP_AUTHOR, APP_DESC, APP_GITEE, APP_GITHUB, APP_NAME } from '@common/global'
 import logo from '@/assets/image/icon.png'
 import gitee from '@/assets/icon/gitee.svg'
 import UpgradeButton from '@/pages/home/components/UpgradeButton.vue'
+import { useIncrementState } from '@/hooks'
+import { MessageUtil } from '@/util'
 
 const router = useRouter()
 
@@ -175,6 +177,14 @@ const formatTime = (time: string | number) => {
   if (!time) return '未知'
   return dayjs(time).format('YYYY-MM-DD HH:mm')
 }
+
+const handleDevTool = useIncrementState(
+  () => {
+    window.appAPI.main.devTool()
+    MessageUtil.success('已打开开发者工具')
+  },
+  { total: 5, interval: 1000 }
+)
 
 tryOnMounted(handleList)
 </script>

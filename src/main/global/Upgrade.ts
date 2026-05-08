@@ -4,7 +4,7 @@ import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { logError, logInfo } from '$/global/Logger'
 import { APP_VERSION } from '@common/global'
-import { getMainWindow } from '$/modules/app/MainWindow'
+import { getMainWindow } from '$/modules/app'
 
 const ELECTRON_KEY = 'DJCotpvzuTDzJbPZCbbQXw'
 const X_ACCESS_KEY = 'tNbUJ4Qj8XRJzxeeMbmLDQ'

@@ -6,7 +6,7 @@ import icon from '../../resources/icon.png?asset'
 import './support'
 import { APP_NAME } from '@common/global'
 import { APP_DATA_DB_DIR } from '$/global/Constant'
-import { setMainWindow } from './modules/app/MainWindow'
+import { setMainWindow } from './modules/app'
 
 export function createTray(mainWindow: BrowserWindow) {
   const iconImg = nativeImage.createFromPath(icon)
