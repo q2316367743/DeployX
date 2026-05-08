@@ -77,41 +77,18 @@
   }
 
 
-
 }
+
 .welcome-tag {
   position: fixed;
-  bottom: 24px;
+  left: 24px;
   right: 24px;
+  bottom: 24px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   z-index: 100;
-
-  .github-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    background: rgba(255, 255, 255, 0.15);
-    white-space: nowrap;
-    color: var(--td-text-color-secondary);
-    text-decoration: none;
-    padding: 8px 14px;
-    border-radius: 16px;
-    background: var(--fluent-card-bg);
-    border: 1px solid var(--fluent-card-border);
-    box-shadow: var(--fluent-card-shadow);
-    transition: all 0.2s ease;
-    font-family: 'JetBrains Mono', Menlo, Monaco, Consolas, 'Courier New', monospace;
-
-    &:hover {
-      background: var(--fluent-card-bg-hover);
-      color: var(--fluent-accent-color);
-      box-shadow: var(--fluent-card-shadow-hover);
-      transform: translateY(-2px);
-    }
-  }
 }
 
 .main-content {

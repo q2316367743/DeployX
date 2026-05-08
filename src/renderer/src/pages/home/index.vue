@@ -113,11 +113,16 @@
     </div>
 
     <div class="welcome-tag">
-      <div class="github-link">
+      <upgrade-button />
+      <div class="footer-button ml-auto">
         <user-icon />
         {{ APP_AUTHOR }}
       </div>
-      <a :href="APP_GITHUB" target="_blank" class="github-link">
+      <a :href="APP_GITHUB" target="_blank" class="footer-button">
+        <logo-github-icon />
+        GitHub
+      </a>
+      <a :href="APP_GITEE" target="_blank" class="footer-button">
         <img :src="gitee" alt="Gitee" />
         Gitee
       </a>
@@ -134,7 +139,8 @@ import {
   FolderOpenIcon,
   MoreIcon,
   DesktopIcon,
-  UserIcon
+  UserIcon,
+  LogoGithubIcon
 } from 'tdesign-icons-vue-next'
 import type { ReleaseProject } from '@common/entity'
 import { listReleaseProject } from '@/service'
@@ -142,9 +148,10 @@ import { openReleaseProjectCxt, openReleaseProjectDialog } from './func/ReleaseP
 import dayjs from 'dayjs'
 import ShangZanBtn from '@/pages/home/components/ShangZanBtn.vue'
 import { openSz } from '@/pages/home/func/OpenSz'
-import { APP_AUTHOR, APP_DESC, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
+import { APP_AUTHOR, APP_DESC, APP_GITEE, APP_GITHUB, APP_NAME, APP_VERSION } from '@common/global'
 import logo from '@/assets/image/icon.png'
 import gitee from '@/assets/icon/gitee.svg'
+import UpgradeButton from '@/pages/home/components/UpgradeButton.vue'
 
 const router = useRouter()
 
@@ -175,4 +182,5 @@ tryOnMounted(handleList)
 
 <style scoped lang="less">
 @import 'less/home.less';
+@import 'less/footer-button.less';
 </style>
