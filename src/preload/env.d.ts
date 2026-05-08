@@ -3,6 +3,7 @@ import { AxiosInstance } from 'axios'
 import { DirEntry } from '~/api/fs'
 import { DatabaseExecuteResult } from '@common/global'
 import { CompressOptions } from '@common/params'
+import { upgradeAPI } from './api/app'
 
 interface DialogAPI {
   save: (options: SaveDialogSyncOptions) => Promise<string | null>
@@ -82,6 +83,15 @@ interface DeployAPI {
   compressTo: (options: CompressOptions) => Promise<void>
 }
 
+interface AppAPI {
+  checkUpgrade: () => Promise<{
+    updateAvailable: boolean
+    currentVersion: string
+    newVersion?: string
+  }>
+  executeUpgrade: () => Promise<void>
+}
+
 declare global {
   interface Window {
     axios: AxiosInstance
@@ -94,5 +104,6 @@ declare global {
     logAPI: LogAPI
     sqlAPI: SqlAPI
     deployAPI: DeployAPI
+    appAPI: AppAPI
   }
 }
