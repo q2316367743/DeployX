@@ -5,7 +5,7 @@ import ews from 'electron-window-state'
 import icon from '../../resources/icon.png?asset'
 import './support'
 import { APP_NAME } from '@common/global'
-import { APP_DATA_DB_DIR, initPath } from '$/global/Constant'
+import { APP_DATA_DB_DIR } from '$/global/Constant'
 
 export function createTray(mainWindow: BrowserWindow) {
   const iconImg = nativeImage.createFromPath(icon)
@@ -95,8 +95,6 @@ function createWindow(): void {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.whenReady().then(() => {
-  // 初始化目录
-  initPath()
   // Set app user model id for windows
   electronApp.setAppUserModelId('xyz.esion')
 
