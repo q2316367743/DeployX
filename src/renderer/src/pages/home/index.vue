@@ -134,7 +134,6 @@ import {
   FolderOpenIcon,
   MoreIcon,
   DesktopIcon,
-  LogoGithubIcon,
   UserIcon
 } from 'tdesign-icons-vue-next'
 import type { ReleaseProject } from '@common/entity'
